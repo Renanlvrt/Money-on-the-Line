@@ -46,7 +46,7 @@ export async function resolveDevices(route: Route): Promise<{ inputDeviceId?: st
   return { inputDeviceId: input?.deviceId, outputDeviceId: output?.deviceId, missing };
 }
 
-export async function setAudioMode(mode: "call" | "normal"): Promise<void> {
+export async function setAudioMode(mode: "call" | "normal" | "speaker"): Promise<void> {
   const res = await fetch("/api/audio-mode", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mode }) });
   const result = (await res.json()) as { ok?: boolean; error?: string };
   if (!res.ok || !result.ok) throw new Error(result.error || `Could not switch Windows audio to ${mode} mode`);

@@ -196,6 +196,7 @@ function CallConsole({ twilioConfigured }: { twilioConfigured: boolean }) {
       if (route === "speaker") {
         // Real call from the founder's iPhone on speaker: wait for the receptionist's hello, then Alex opens.
         setPhase("ringing");
+        await setAudioMode("speaker").catch(() => {}); // laptop speakers on, 100%, unmuted (Alex is heard through the iPhone)
         // 1) Place the call from the iPhone (Phone Link presses the green button itself). 2) Only then listen for hello.
         const d = await phoneLinkResult("dialphone", phone);
         if (endedRef.current) return;
