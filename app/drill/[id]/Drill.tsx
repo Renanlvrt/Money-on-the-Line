@@ -55,6 +55,7 @@ function Drill({ fromCall, receptionist }: { fromCall: string; receptionist: str
         signedUrl: s.signedUrl,
         connectionType: "websocket",
         dynamicVariables: s.dynamicVariables,
+        overrides: s.voice?.voiceId ? { tts: { voiceId: s.voice.voiceId } } : undefined,
         onConnect: () => {
           idRef.current = conversation.getId();
           setPhase("live");

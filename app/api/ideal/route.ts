@@ -15,7 +15,7 @@ export async function GET(req: Request) {
   const c = await el<Conv>(`/v1/convai/conversations/${encodeURIComponent(id)}`);
   const raw = String(c.analysis?.data_collection_results?.ideal_rewrite?.value ?? "");
   const all = voices();
-  const recVoice = (all.find((v) => v.key === "lib_gemma_northern") ?? all.find((v) => v.gender === "female"))?.voiceId;
+  const recVoice = (all.find((v) => v.key === "lib_tom_northern_mid") ?? all.find((v) => v.gender === "male"))?.voiceId;
   const patVoice = (all.find((v) => v.key === "clone_founder") ?? all.find((v) => v.gender === "male"))?.voiceId;
   const inputs = raw
     .split(/\n|(?=(?:RECEPTIONIST|PATIENT)\s*:)/i)

@@ -34,7 +34,8 @@ export async function POST(req: Request) {
       const id = agentId("drill");
       return Response.json({
         signedUrl: await signedUrl(id),
-        voice,
+        // Training coach: a natural male voice (Voice Library), not the agent's default female voice.
+        voice: pickVoice("male", "lib_tom_northern_mid"),
         plan,
         dynamicVariables: {
           receptionist_name: receptionist?.label.split(" ")[0] ?? "there",
