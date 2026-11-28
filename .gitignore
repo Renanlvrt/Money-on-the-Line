@@ -69,3 +69,4 @@ secrets/
 
 # local tunnel binaries / caches (Codex)
 /.tools/
+/.next-sim/

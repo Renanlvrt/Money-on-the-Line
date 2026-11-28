@@ -35,12 +35,20 @@ export interface Scenario {
 
 export const SCENARIOS: Scenario[] = [
   {
+    id: "new_patient_appointment",
+    label: "New patient - book a dentist appointment",
+    treatment: "a new-patient check-up appointment (and maybe a hygienist clean)",
+    treatmentValueGBP: 250,
+    objection: "You have just moved to the area, you want an appointment this week if possible, and you want to know how much a new-patient check-up costs privately.",
+    firstMessage: "Oh hi, yeah, um... I was hoping to book a dentist appointment? I've just moved to the area.",
+  },
+  {
     id: "price_invisalign",
     label: "Price objection - Invisalign",
     treatment: "Invisalign clear aligners",
     treatmentValueGBP: 3500,
-    objection: "It sounds expensive and you are not sure you can afford it in one go.",
-    firstMessage: "Oh hi, yeah, um... I was just wondering about Invisalign? Like, how much it is roughly?",
+    objection: "When they tell you the price, react naturally (\"ooh, that's a little bit expensive\"), say you heard it was cheaper at a practice down the road, and ask why it's that much with them. Then listen: if they explain finance (e.g. 0% interest monthly payments) or why they're worth it (quality, reviews), react like a real person and consider booking a consultation.",
+    firstMessage: "Hi, yeah, um... I wanted to hear about your options for Invisalign? I heard you guys do it.",
   },
   {
     id: "competitor_implant",

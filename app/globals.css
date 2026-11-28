@@ -8,13 +8,13 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --color-ink: #0b0f14;
-  --color-panel: #121821;
-  --color-line: #1f2935;
-  --color-muted: #8a98a8;
-  --color-money: #2ee59d;
-  --color-warn: #ffb547;
-  --color-bad: #ff5c6c;
+  --color-ink: var(--ink-c, #0b0f14);
+  --color-panel: var(--panel-c, #121821);
+  --color-line: var(--line-c, #1f2935);
+  --color-muted: var(--muted-c, #8a98a8);
+  --color-money: var(--money-c, #2ee59d);
+  --color-warn: var(--warn-c, #ffb547);
+  --color-bad: var(--bad-c, #ff5c6c);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
@@ -34,3 +34,18 @@ body {
 
 @keyframes ring { 0%,100% { transform: scale(1); opacity: .6 } 50% { transform: scale(1.35); opacity: 0 } }
 .ring-pulse { animation: ring 1.6s ease-out infinite; }
+
+/* FrontDoor theme (the friend's design), used by the simulator server on port 5555. */
+html.fd-theme {
+  --background: #F5F5F2; --foreground: #141816;
+  --ink-c: #FFFFFF; --panel-c: #FFFFFF; --line-c: #DFDFD9; --muted-c: #525A56;
+  --money-c: #184E3B; --warn-c: #B7791F; --bad-c: #A83E24;
+}
+html.fd-theme body { background: var(--background); font-family: 'Hanken Grotesk', -apple-system, BlinkMacSystemFont, sans-serif; }
+html.fd-theme .card { border-radius: 20px; box-shadow: 0 1px 2px rgba(19,42,34,.04); backdrop-filter: none; }
+html.fd-theme .btn-money, html.fd-theme .btn-ghost, html.fd-theme .btn-bad { border-radius: 999px; }
+html.fd-theme .label { font-family: 'JetBrains Mono', monospace; letter-spacing: .08em; }
+html.fd-theme header { background: rgba(245,245,242,.85); }
+html.fd-theme [class*="bg-white/5"] { background-color: #EFEFE9; }
+html.fd-theme .chart-stroke { stroke: #184E3B; } html.fd-theme .chart-text { fill: #141816; }
+html.fd-theme .chart-dot { fill: #184E3B; } html.fd-theme .chart-dot.drill { fill: #B7791F; }

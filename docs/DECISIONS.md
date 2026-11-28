@@ -49,3 +49,6 @@ The dashboard test reached the verified demo phone with Twilio's speech recognit
 
 ## D20 2026-11-28 - Speakerphone stays the demo route; call sound must stay on the iPhone
 The user rejected the virtual-cable route again (3-4 s per answer). The fast free route is the iPhone on speaker next to the laptop. Logs at 18:04-18:05 showed it fails only when Phone Link plays the call on the PC: the laptop's echo cancellation then removes both the receptionist's hello (quiet 100 ms blips, Alex never starts) and Alex's voice from the line. dialphone now presses a "transfer to phone" button for 6 s and logs every Phone Link button it sees, so the real button name can be read after the next live call. Never default to the cable route.
+
+## D21 2026-11-28 - Browser simulator on port 5555 with the FrontDoor design
+For the pitch, a browser-only simulator (`/sim`) shows a phone mock-up ringing with the AI mystery patient; the receptionist answers on screen and talks to the laptop. It runs as a second dev server (`NEXT_DIST_DIR=.next-sim SIM_HOME=1 npx next dev -p 5555`), where "/" opens the simulator and every page uses the friend's FrontDoor theme (`html.fd-theme`). Port 3000 is unchanged. Alex's default scenario is the Invisalign price objection ("cheaper down the road").

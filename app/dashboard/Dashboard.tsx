@@ -95,12 +95,12 @@ export default function Dashboard() {
       <section className="card">
         <p className="label">Score history</p>
         <svg viewBox={`-10 -10 ${maxW + 20} ${h + 30}`} className="mt-2 w-full max-w-3xl">
-          <line x1={0} x2={maxW} y1={h - 0.8 * h} y2={h - 0.8 * h} stroke="#2ee59d" strokeOpacity={0.25} strokeDasharray="4 4" />
-          <polyline fill="none" stroke="#2ee59d" strokeWidth={2.5} points={pts.map((p) => p.join(",")).join(" ")} />
+          <line x1={0} x2={maxW} y1={h - 0.8 * h} y2={h - 0.8 * h} className="chart-stroke" stroke="#2ee59d" strokeOpacity={0.25} strokeDasharray="4 4" />
+          <polyline className="chart-stroke" fill="none" stroke="#2ee59d" strokeWidth={2.5} points={pts.map((p) => p.join(",")).join(" ")} />
           {pts.map(([x, y], i) => (
             <g key={i}>
-              <circle cx={x} cy={y} r={5} fill={calls[i].kind === "drill" ? "#ffb547" : "#2ee59d"} />
-              <text x={x} y={y - 10} textAnchor="middle" fontSize={11} fill="#e8edf2">{calls[i].total}</text>
+              <circle className={`chart-dot ${calls[i].kind === "drill" ? "drill" : ""}`} cx={x} cy={y} r={5} fill={calls[i].kind === "drill" ? "#ffb547" : "#2ee59d"} />
+              <text x={x} y={y - 10} textAnchor="middle" fontSize={11} className="chart-text" fill="#e8edf2">{calls[i].total}</text>
             </g>
           ))}
         </svg>
