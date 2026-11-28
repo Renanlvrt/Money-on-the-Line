@@ -3,7 +3,7 @@
 #            AI voice (browser)    -> Hi-Fi Cable Input -> Phone Link mic = "Hi-Fi Cable Output"
 #   normal : laptop speakers + built-in microphone
 # Usage: powershell -ExecutionPolicy Bypass -File scripts/audio/set-mode.ps1 call|normal
-param([ValidateSet("call", "normal", "speaker")][string]$Mode = "normal")
+param([ValidateSet("call", "normal")][string]$Mode = "normal")
 Import-Module AudioDeviceCmdlets -ErrorAction Stop
 
 function Use-Device([string]$type, [string]$pattern) {
@@ -20,10 +20,4 @@ if ($Mode -eq "call") {
 } else {
   Use-Device "Playback" "Speakers (Realtek*"
   Use-Device "Recording" "Microphone Array*"
-}
-if ($Mode -eq "speaker") {
-  # Speakerphone demo: Alex plays from the laptop speakers into the iPhone, so never muted, always loud.
-  Set-AudioDevice -PlaybackMute $false | Out-Null
-  Set-AudioDevice -PlaybackVolume 100 | Out-Null
-  "volume -> 100%, unmuted"
 }
