@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-11-28T15:22:29.121Z",
+  "updatedAt": "2026-11-28T16:15:08.688Z",
   "nodes": [
     {
       "id": "practice:durham-smile-studio",
@@ -158,6 +158,108 @@
         "seeded": true
       },
       "createdAt": "2026-11-22T15:22:29.115Z"
+    },
+    {
+      "id": "call:conv_7301m8henq9ef65r7fta4f721yb2",
+      "type": "call",
+      "label": "mystery 2026-11-28 (3/100)",
+      "data": {
+        "kind": "mystery",
+        "total": 3,
+        "summary": "The call did not develop into a helpful conversation, and the receptionist gave very limited information after the caller asked about Invisalign. No consultation was offered, no details were captured, and the call ended without a clear next step.",
+        "at": "2026-11-28T16:09:07.000Z"
+      },
+      "createdAt": "2026-11-28T16:09:07.000Z"
+    },
+    {
+      "id": "evidence:conv_7301m8henq9ef65r7fta4f721yb2:0",
+      "type": "evidence",
+      "label": "0:00 - \"Okay. Uh, what do you have to say about that?\"",
+      "data": {
+        "skill": "need_discovery",
+        "quote": "0:00 - \"Okay. Uh, what do you have to say about that?\"",
+        "polarity": "bad"
+      },
+      "createdAt": "2026-11-28T16:09:07.000Z"
+    },
+    {
+      "id": "evidence:conv_7301m8henq9ef65r7fta4f721yb2:1",
+      "type": "evidence",
+      "label": "0:03 - \"Oh, hiya Jeremy, is that Durham Smile Studio? I was just calling to ask ",
+      "data": {
+        "skill": "warmth",
+        "quote": "0:03 - \"Oh, hiya Jeremy, is that Durham Smile Studio? I was just calling to ask about Invisalign.\"",
+        "polarity": "good"
+      },
+      "createdAt": "2026-11-28T16:09:07.000Z"
+    },
+    {
+      "id": "call:conv_5101m8herpzcfh0ras8ghn6h6q9t",
+      "type": "call",
+      "label": "mystery 2026-11-28 (4/100)",
+      "data": {
+        "kind": "mystery",
+        "total": 4,
+        "summary": "The call started with an unclear, informal greeting and quickly became awkward when the caller challenged the tone. No useful discovery, contact details, pricing explanation, or booking step was completed.",
+        "at": "2026-11-28T16:10:45.000Z"
+      },
+      "createdAt": "2026-11-28T16:10:45.000Z"
+    },
+    {
+      "id": "evidence:conv_5101m8herpzcfh0ras8ghn6h6q9t:0",
+      "type": "evidence",
+      "label": "0:00 - \"Hiya, I was just wondering about Invisalign, actually. Do you do that th",
+      "data": {
+        "skill": "capture_details",
+        "quote": "0:00 - \"Hiya, I was just wondering about Invisalign, actually. Do you do that there?\"",
+        "polarity": "bad"
+      },
+      "createdAt": "2026-11-28T16:10:45.000Z"
+    },
+    {
+      "id": "evidence:conv_5101m8herpzcfh0ras8ghn6h6q9t:1",
+      "type": "evidence",
+      "label": "0:25 - \"Sorry, go on?\"",
+      "data": {
+        "skill": "warmth",
+        "quote": "0:25 - \"Sorry, go on?\"",
+        "polarity": "good"
+      },
+      "createdAt": "2026-11-28T16:10:45.000Z"
+    },
+    {
+      "id": "call:conv_7601m8hewbf9ez2adbyrk7v9jb36",
+      "type": "call",
+      "label": "mystery 2026-11-28 (7/100)",
+      "data": {
+        "kind": "mystery",
+        "total": 7,
+        "summary": "The call was brief and did not get off to a strong start, as no practice name or personal introduction was given. The caller asked about check-up and whitening costs, but the receptionist did not progress the conversation to booking or a clear next step.",
+        "at": "2026-11-28T16:12:44.000Z"
+      },
+      "createdAt": "2026-11-28T16:12:44.000Z"
+    },
+    {
+      "id": "evidence:conv_7601m8hewbf9ez2adbyrk7v9jb36:0",
+      "type": "evidence",
+      "label": "0:37 - Sorry, I didn’t quite catch that. I was just going to ask how much a chec",
+      "data": {
+        "skill": "capture_details",
+        "quote": "0:37 - Sorry, I didn’t quite catch that. I was just going to ask how much a check-up and the whitening usually cost.",
+        "polarity": "bad"
+      },
+      "createdAt": "2026-11-28T16:12:44.000Z"
+    },
+    {
+      "id": "evidence:conv_7601m8hewbf9ez2adbyrk7v9jb36:1",
+      "type": "evidence",
+      "label": "0:12 - Oh, lovely. I was just wondering about getting my teeth whitened, and may",
+      "data": {
+        "skill": "warmth",
+        "quote": "0:12 - Oh, lovely. I was just wondering about getting my teeth whitened, and maybe having a check-up as well.",
+        "polarity": "good"
+      },
+      "createdAt": "2026-11-28T16:12:44.000Z"
     }
   ],
   "edges": [
@@ -190,9 +292,9 @@
       "to": "skill:greeting",
       "type": "HAS_SKILL",
       "data": {
-        "mastery": 88,
-        "trend": 3,
-        "n": 3
+        "mastery": 20,
+        "trend": -10,
+        "n": 6
       }
     },
     {
@@ -209,9 +311,9 @@
       "to": "skill:warmth",
       "type": "HAS_SKILL",
       "data": {
-        "mastery": 78,
+        "mastery": 38,
         "trend": 3,
-        "n": 3
+        "n": 6
       }
     },
     {
@@ -228,9 +330,9 @@
       "to": "skill:need_discovery",
       "type": "HAS_SKILL",
       "data": {
-        "mastery": 55,
-        "trend": 5,
-        "n": 3
+        "mastery": 20,
+        "trend": 1,
+        "n": 6
       }
     },
     {
@@ -247,9 +349,9 @@
       "to": "skill:capture_details",
       "type": "HAS_SKILL",
       "data": {
-        "mastery": 54,
-        "trend": 14,
-        "n": 3
+        "mastery": 7,
+        "trend": -7,
+        "n": 6
       }
     },
     {
@@ -266,9 +368,9 @@
       "to": "skill:value_not_price",
       "type": "HAS_SKILL",
       "data": {
-        "mastery": 57,
-        "trend": 10,
-        "n": 3
+        "mastery": 8,
+        "trend": -7,
+        "n": 6
       }
     },
     {
@@ -285,9 +387,9 @@
       "to": "skill:objection_handling",
       "type": "HAS_SKILL",
       "data": {
-        "mastery": 55,
-        "trend": 5,
-        "n": 3
+        "mastery": 7,
+        "trend": -7,
+        "n": 6
       }
     },
     {
@@ -304,9 +406,9 @@
       "to": "skill:booking_close",
       "type": "HAS_SKILL",
       "data": {
-        "mastery": 50,
-        "trend": 0,
-        "n": 3
+        "mastery": 7,
+        "trend": -6,
+        "n": 6
       }
     },
     {
@@ -323,9 +425,9 @@
       "to": "skill:next_step",
       "type": "HAS_SKILL",
       "data": {
-        "mastery": 55,
-        "trend": 5,
-        "n": 3
+        "mastery": 7,
+        "trend": -7,
+        "n": 6
       }
     },
     {
@@ -481,11 +583,6 @@
         "score": 60,
         "points": 3
       }
-    },
-    {
-      "from": "skill:booking_close",
-      "to": "receptionist:sarah",
-      "type": "NEXT_FOCUS"
     },
     {
       "from": "call:seed-3",
@@ -647,6 +744,320 @@
     {
       "from": "skill:capture_details",
       "to": "receptionist:jo",
+      "type": "NEXT_FOCUS"
+    },
+    {
+      "from": "call:conv_7301m8henq9ef65r7fta4f721yb2",
+      "to": "receptionist:sarah",
+      "type": "ABOUT"
+    },
+    {
+      "from": "call:conv_7301m8henq9ef65r7fta4f721yb2",
+      "to": "skill:greeting",
+      "type": "SCORED",
+      "data": {
+        "score": 10,
+        "points": 1
+      }
+    },
+    {
+      "from": "call:conv_7301m8henq9ef65r7fta4f721yb2",
+      "to": "skill:warmth",
+      "type": "SCORED",
+      "data": {
+        "score": 20,
+        "points": 2
+      }
+    },
+    {
+      "from": "call:conv_7301m8henq9ef65r7fta4f721yb2",
+      "to": "skill:need_discovery",
+      "type": "SCORED",
+      "data": {
+        "score": 0,
+        "points": 0
+      }
+    },
+    {
+      "from": "call:conv_7301m8henq9ef65r7fta4f721yb2",
+      "to": "skill:capture_details",
+      "type": "SCORED",
+      "data": {
+        "score": 0,
+        "points": 0
+      }
+    },
+    {
+      "from": "call:conv_7301m8henq9ef65r7fta4f721yb2",
+      "to": "skill:value_not_price",
+      "type": "SCORED",
+      "data": {
+        "score": 0,
+        "points": 0
+      }
+    },
+    {
+      "from": "call:conv_7301m8henq9ef65r7fta4f721yb2",
+      "to": "skill:objection_handling",
+      "type": "SCORED",
+      "data": {
+        "score": 0,
+        "points": 0
+      }
+    },
+    {
+      "from": "call:conv_7301m8henq9ef65r7fta4f721yb2",
+      "to": "skill:booking_close",
+      "type": "SCORED",
+      "data": {
+        "score": 0,
+        "points": 0
+      }
+    },
+    {
+      "from": "call:conv_7301m8henq9ef65r7fta4f721yb2",
+      "to": "skill:next_step",
+      "type": "SCORED",
+      "data": {
+        "score": 0,
+        "points": 0
+      }
+    },
+    {
+      "from": "evidence:conv_7301m8henq9ef65r7fta4f721yb2:0",
+      "to": "call:conv_7301m8henq9ef65r7fta4f721yb2",
+      "type": "SUPPORTS"
+    },
+    {
+      "from": "evidence:conv_7301m8henq9ef65r7fta4f721yb2:0",
+      "to": "skill:need_discovery",
+      "type": "SUPPORTS",
+      "data": {
+        "polarity": "bad"
+      }
+    },
+    {
+      "from": "evidence:conv_7301m8henq9ef65r7fta4f721yb2:1",
+      "to": "call:conv_7301m8henq9ef65r7fta4f721yb2",
+      "type": "SUPPORTS"
+    },
+    {
+      "from": "evidence:conv_7301m8henq9ef65r7fta4f721yb2:1",
+      "to": "skill:warmth",
+      "type": "SUPPORTS",
+      "data": {
+        "polarity": "good"
+      }
+    },
+    {
+      "from": "call:conv_5101m8herpzcfh0ras8ghn6h6q9t",
+      "to": "receptionist:sarah",
+      "type": "ABOUT"
+    },
+    {
+      "from": "call:conv_5101m8herpzcfh0ras8ghn6h6q9t",
+      "to": "skill:greeting",
+      "type": "SCORED",
+      "data": {
+        "score": 10,
+        "points": 1
+      }
+    },
+    {
+      "from": "call:conv_5101m8herpzcfh0ras8ghn6h6q9t",
+      "to": "skill:warmth",
+      "type": "SCORED",
+      "data": {
+        "score": 20,
+        "points": 2
+      }
+    },
+    {
+      "from": "call:conv_5101m8herpzcfh0ras8ghn6h6q9t",
+      "to": "skill:need_discovery",
+      "type": "SCORED",
+      "data": {
+        "score": 10,
+        "points": 1
+      }
+    },
+    {
+      "from": "call:conv_5101m8herpzcfh0ras8ghn6h6q9t",
+      "to": "skill:capture_details",
+      "type": "SCORED",
+      "data": {
+        "score": 0,
+        "points": 0
+      }
+    },
+    {
+      "from": "call:conv_5101m8herpzcfh0ras8ghn6h6q9t",
+      "to": "skill:value_not_price",
+      "type": "SCORED",
+      "data": {
+        "score": 0,
+        "points": 0
+      }
+    },
+    {
+      "from": "call:conv_5101m8herpzcfh0ras8ghn6h6q9t",
+      "to": "skill:objection_handling",
+      "type": "SCORED",
+      "data": {
+        "score": 0,
+        "points": 0
+      }
+    },
+    {
+      "from": "call:conv_5101m8herpzcfh0ras8ghn6h6q9t",
+      "to": "skill:booking_close",
+      "type": "SCORED",
+      "data": {
+        "score": 0,
+        "points": 0
+      }
+    },
+    {
+      "from": "call:conv_5101m8herpzcfh0ras8ghn6h6q9t",
+      "to": "skill:next_step",
+      "type": "SCORED",
+      "data": {
+        "score": 0,
+        "points": 0
+      }
+    },
+    {
+      "from": "evidence:conv_5101m8herpzcfh0ras8ghn6h6q9t:0",
+      "to": "call:conv_5101m8herpzcfh0ras8ghn6h6q9t",
+      "type": "SUPPORTS"
+    },
+    {
+      "from": "evidence:conv_5101m8herpzcfh0ras8ghn6h6q9t:0",
+      "to": "skill:capture_details",
+      "type": "SUPPORTS",
+      "data": {
+        "polarity": "bad"
+      }
+    },
+    {
+      "from": "evidence:conv_5101m8herpzcfh0ras8ghn6h6q9t:1",
+      "to": "call:conv_5101m8herpzcfh0ras8ghn6h6q9t",
+      "type": "SUPPORTS"
+    },
+    {
+      "from": "evidence:conv_5101m8herpzcfh0ras8ghn6h6q9t:1",
+      "to": "skill:warmth",
+      "type": "SUPPORTS",
+      "data": {
+        "polarity": "good"
+      }
+    },
+    {
+      "from": "call:conv_7601m8hewbf9ez2adbyrk7v9jb36",
+      "to": "receptionist:sarah",
+      "type": "ABOUT"
+    },
+    {
+      "from": "call:conv_7601m8hewbf9ez2adbyrk7v9jb36",
+      "to": "skill:greeting",
+      "type": "SCORED",
+      "data": {
+        "score": 10,
+        "points": 1
+      }
+    },
+    {
+      "from": "call:conv_7601m8hewbf9ez2adbyrk7v9jb36",
+      "to": "skill:warmth",
+      "type": "SCORED",
+      "data": {
+        "score": 40,
+        "points": 4
+      }
+    },
+    {
+      "from": "call:conv_7601m8hewbf9ez2adbyrk7v9jb36",
+      "to": "skill:need_discovery",
+      "type": "SCORED",
+      "data": {
+        "score": 20,
+        "points": 2
+      }
+    },
+    {
+      "from": "call:conv_7601m8hewbf9ez2adbyrk7v9jb36",
+      "to": "skill:capture_details",
+      "type": "SCORED",
+      "data": {
+        "score": 0,
+        "points": 0
+      }
+    },
+    {
+      "from": "call:conv_7601m8hewbf9ez2adbyrk7v9jb36",
+      "to": "skill:value_not_price",
+      "type": "SCORED",
+      "data": {
+        "score": 0,
+        "points": 0
+      }
+    },
+    {
+      "from": "call:conv_7601m8hewbf9ez2adbyrk7v9jb36",
+      "to": "skill:objection_handling",
+      "type": "SCORED",
+      "data": {
+        "score": 0,
+        "points": 0
+      }
+    },
+    {
+      "from": "call:conv_7601m8hewbf9ez2adbyrk7v9jb36",
+      "to": "skill:booking_close",
+      "type": "SCORED",
+      "data": {
+        "score": 0,
+        "points": 0
+      }
+    },
+    {
+      "from": "call:conv_7601m8hewbf9ez2adbyrk7v9jb36",
+      "to": "skill:next_step",
+      "type": "SCORED",
+      "data": {
+        "score": 0,
+        "points": 0
+      }
+    },
+    {
+      "from": "evidence:conv_7601m8hewbf9ez2adbyrk7v9jb36:0",
+      "to": "call:conv_7601m8hewbf9ez2adbyrk7v9jb36",
+      "type": "SUPPORTS"
+    },
+    {
+      "from": "evidence:conv_7601m8hewbf9ez2adbyrk7v9jb36:0",
+      "to": "skill:capture_details",
+      "type": "SUPPORTS",
+      "data": {
+        "polarity": "bad"
+      }
+    },
+    {
+      "from": "evidence:conv_7601m8hewbf9ez2adbyrk7v9jb36:1",
+      "to": "call:conv_7601m8hewbf9ez2adbyrk7v9jb36",
+      "type": "SUPPORTS"
+    },
+    {
+      "from": "evidence:conv_7601m8hewbf9ez2adbyrk7v9jb36:1",
+      "to": "skill:warmth",
+      "type": "SUPPORTS",
+      "data": {
+        "polarity": "good"
+      }
+    },
+    {
+      "from": "skill:capture_details",
+      "to": "receptionist:sarah",
       "type": "NEXT_FOCUS"
     }
   ]

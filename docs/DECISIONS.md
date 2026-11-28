@@ -22,3 +22,6 @@ Twilio free trial with the teammate's verified number (trial plays a short notic
 Pattern reused from an earlier private project: JSON data first, generated markdown view, append-only dated evidence, re-read on every use. Mastery = EMA (alpha 0.5) of per-skill % scores. Local filesystem while demoing from the laptop.
 ## D11 2026-11-28 - Analysis descriptions
 Data-collection descriptions do not use `{{dynamic_variables}}` (unverified that analysis interpolates them); personal context is merged by the app from the graph instead.
+
+## D12 2026-11-28 - Phone Link audio handoff
+The live iPhone call worked on PC speakers and microphone. Switching Windows defaults to the virtual cables after transfer made the receptionist audible on CABLE Output and delivered the test voice through Hi-Fi Cable Input. Establish the PC call with normal laptop audio first, then switch to cable mode and connect the browser agent. Phone Link UI automation did not confirm dial/transfer, so the cable flow uses explicit manual Phone Link steps.
