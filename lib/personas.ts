@@ -6,10 +6,22 @@ export type EnvironmentId = "street" | "office" | "cafe" | "home";
 
 /** One caller agent per environment, because ElevenLabs background_sound cannot be overridden per call. */
 export const ENVIRONMENTS: Record<EnvironmentId, { label: string; preset: string | null; volume: number; context: string }> = {
-  street: { label: "Walking in town", preset: "city", volume: 0.12, context: "You are walking down a street in town on your mobile; traffic noise around you." },
-  office: { label: "On lunch break at work", preset: "office1", volume: 0.1, context: "You are on your lunch break at work, phoning from a quiet corner of the office." },
-  cafe: { label: "In a cafe", preset: "restaurant", volume: 0.1, context: "You are sitting in a cafe with a coffee, phoning on your mobile." },
-  home: { label: "At home", preset: null, volume: 0, context: "You are at home on the sofa, phoning on your mobile." },
+  street: {
+    label: "Walking in town", preset: "city", volume: 0.3,
+    context: "You are walking down a busy street in town on your mobile, traffic and people around you. Once, early on, react to it briefly and naturally, e.g. 'sorry, bus just went past' or 'hang on, crossing the road', then carry on.",
+  },
+  office: {
+    label: "On lunch break at work", preset: "office1", volume: 0.25,
+    context: "You are on your lunch break at work, phoning from a corner of a busy open-plan office. Speak a little quieter. Once, react briefly, e.g. 'sorry, someone's just asked me something' or 'sorry, it's a bit noisy here', then carry on.",
+  },
+  cafe: {
+    label: "In a cafe", preset: "restaurant", volume: 0.28,
+    context: "You are sitting in a busy cafe with a coffee, phoning on your mobile, chatter and cups around you. Once, react briefly, e.g. 'sorry, it's loud in here, can you say that again?', then carry on.",
+  },
+  home: {
+    label: "At home", preset: "city", volume: 0.1,
+    context: "You are at home on the sofa with the window open, a bit of traffic outside, phoning on your mobile. Once, react briefly, e.g. 'sorry, just shutting the window', then carry on.",
+  },
 };
 
 export interface Scenario {
