@@ -35,29 +35,39 @@ export function waitForGreeting(onLevel: (lvl: number) => void, timeoutMs = 9000
       for (let i = Math.floor(lo / hz); i <= Math.ceil(hi / hz); i++) { s += Math.pow(10, bins[i] / 10); n++; }
       return 10 * Math.log10(s / n + 1e-12);
     };
-    let floor = -80;
+    const log = (msg: string) =>
+      fetch("/api/test/log", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ msg: `greeting ${msg}` }) }).catch(() => {});
+    let floor = 0; // learnt from the first second (ringing / room), then tracks the quietest level
+    const calib: number[] = [];
     let speechMs = 0;
     let quietMs = 0;
     let firstSpeech = 0;
+    let lastLog = 0;
     const started = Date.now();
     const STEP = 50;
     const timer = setInterval(() => {
       an.getFloatFrequencyData(bins);
       const speech = band(700, 3000);
       const tone = band(380, 470);
-      if (speech < floor + 6) floor = 0.97 * floor + 0.03 * speech; // track the room
-      const voiced = speech > Math.max(floor + 12, -70) && speech > tone - 10;
-      onLevel(Math.max(0, Math.min(1, (speech - floor) / 40)));
+      const now = Date.now();
+      if (now - started < 1000) { calib.push(speech); onLevel(0); return; }
+      if (!floor) { calib.sort((a, b) => a - b); floor = calib[Math.floor(calib.length / 2)] ?? -70; log(`floor ${floor.toFixed(1)} dB`); }
+      if (speech < floor) floor = speech; else floor += 0.01; // follow the room slowly upwards, instantly downwards
+      // Speech: clearly above the room and stronger than the ringback tone band (ringback is pure 400/450 Hz).
+      const voiced = speech > floor + 9 && speech > tone - 8;
+      onLevel(Math.max(0, Math.min(1, (speech - floor) / 30)));
       if (voiced) {
-        if (!firstSpeech) firstSpeech = Date.now();
+        if (!firstSpeech) firstSpeech = now;
         speechMs += STEP;
         quietMs = 0;
       } else if (speechMs > 0) {
         quietMs += STEP;
+        if (speechMs < 250 && quietMs > 600) { speechMs = 0; firstSpeech = 0; } // a click or bump, not a hello
       }
-      // Greeting finished: ≥400 ms of speech, then ≥700 ms of quiet (or 5 s after they started, whichever first).
-      if (speechMs >= 400 && (quietMs >= 700 || Date.now() - firstSpeech > 5000)) done?.("greeting");
-      else if (Date.now() - started > timeoutMs) done?.("timeout");
+      if (now - lastLog > 1000) { lastLog = now; log(`speech ${speech.toFixed(1)} tone ${tone.toFixed(1)} floor ${floor.toFixed(1)} speechMs ${speechMs} quietMs ${quietMs}`); }
+      // Greeting finished: >=300 ms of speech then >=600 ms of quiet, or 4 s after they started talking.
+      if (speechMs >= 300 && (quietMs >= 600 || now - firstSpeech > 4000)) { log("detected -> AI starts"); done?.("greeting"); }
+      else if (now - started > timeoutMs) done?.("timeout");
     }, STEP);
     cleanup = () => {
       clearInterval(timer);

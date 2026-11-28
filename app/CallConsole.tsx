@@ -348,7 +348,6 @@ function CallConsole({ twilioConfigured }: { twilioConfigured: boolean }) {
               {route === "speaker" ? (
                 <>
                   <p className="text-sm">📞 Ringing from your iPhone… tap <b>Speaker</b> on the iPhone and keep it next to the laptop. Alex answers as soon as they&apos;ve said hello.</p>
-                  <button className="btn-money mt-3 w-full" onClick={() => greetRef.current?.skip()}>▶ Start talking now</button>
                 </>
               ) : (
                 <p className="text-sm">📞 Calling from your mobile… Phone Link is transferring the audio to the PC, then the AI connects automatically.</p>
