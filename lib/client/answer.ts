@@ -63,11 +63,15 @@ export function watchForAnswer(deviceId: string | undefined, onLevel: (lvl: numb
   };
 }
 
-export async function phoneLink(action: "dial" | "transfer" | "hangup"): Promise<boolean> {
+export async function phoneLinkResult(action: "dial" | "dialphone" | "transfer" | "hangup", phone?: string): Promise<{ ok: boolean; output?: string; error?: string }> {
   try {
-    const r = await fetch("/api/phonelink", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action }) });
-    return Boolean((await r.json()).ok);
+    const r = await fetch("/api/phonelink", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action, phone }) });
+    return await r.json();
   } catch {
-    return false;
+    return { ok: false, error: "Phone Link automation request failed" };
   }
+}
+
+export async function phoneLink(action: "dial" | "transfer" | "hangup", phone?: string): Promise<boolean> {
+  return (await phoneLinkResult(action, phone)).ok;
 }

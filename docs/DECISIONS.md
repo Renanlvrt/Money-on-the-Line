@@ -34,3 +34,15 @@ The user confirmed that their Twilio trial blocks at verified caller ID and requ
 
 ## D15 2026-11-28 - Revert WebRTC after live regression
 The user reported that neither side could hear audio on the first WebRTC comparison call. Revert to the previously audible WebSocket transport and remove the extra WebRTC token request. Confirm both directions again before pursuing further latency changes. Do not use the WebRTC path for the demo without an isolated audio fix and a successful live retest.
+
+## D16 2026-11-28 - Do not mask a silent phone line
+Two failed comparison sessions contained only the browser's synthetic "Hello?" as their first user message; ElevenLabs produced agent audio in about 0.5 seconds, while the local audio diagnostic showed Chrome on the Hi-Fi output cable but no Phone Link activity on CABLE Input. Remove the automatic synthetic greeting so a broken input route is visible immediately. Preserve the active PC call and retry button if the browser session fails before connecting instead of automatically restoring laptop audio and leaving both sides silent. The Phone Link-to-cable handoff needs a live retest.
+
+## D17 2026-11-28 - One-click call initiation
+The user requires a single click in the app to place the demo call and connect AI. The local Phone Link API can inspect the interactive Phone Link window and sees its Call button. The app now asks the server to launch the configured, consented demo number, press Call and Transfer to PC via UI Automation, switch Windows to the cables, and connect the WebSocket agent with a greeting. The server rejects other numbers. This flow needs a live test; Phone Link's own pairing and call window remain external dependencies.
+
+## D18 2026-11-28 - Browser call for sub-second target
+The user prioritizes under-one-second audible latency and explicitly accepts a browser call if the Phone Link route cannot meet it. The one-click Phone Link trial still had audio on the laptop and no AI audio or transcription on the friend's phone. Use the agent's public ElevenLabs talk-to page on the friend's phone as the immediate free browser test: it removes the Phone Link, Bluetooth, and virtual-cable relay. The caller_home agent is public and its hosted link needs no repo deployment or API credentials in the browser. Measure the live call before claiming the threshold is met.
+
+## D19 2026-11-28 - Twilio trial can dial but cannot stream
+The dashboard test reached the verified demo phone with Twilio's speech recognition template. Read-only checks against that same account returned no provisioned phone number or verified outbound caller ID, and the ElevenLabs workspace has no imported phone number. Twilio's Voice trial documentation lists Stream among blocked TwiML verbs. The native outbound integration is available in the app once an outbound phone number ID is configured. The browser conversation remains the free low-latency route.

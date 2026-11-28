@@ -11,7 +11,7 @@ export type Route = "speaker" | "cables" | "hfp" | "laptop";
 export const ROUTES: Record<Route, { label: string; hint: string; inMatch?: RegExp; outMatch?: RegExp; switchDefaults: boolean }> = {
   speaker: {
     label: "Speakerphone next to the laptop (demo)",
-    hint: "Ring the receptionist from your iPhone on speaker, next to the laptop. Alex replies as soon as they've said hello.",
+    hint: "Click Call: your iPhone rings the receptionist. Tap Speaker on the iPhone, keep it next to the laptop. Alex replies after their hello.",
     switchDefaults: false,
   },
   cables: {

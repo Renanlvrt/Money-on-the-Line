@@ -1,6 +1,6 @@
 # PROGRESS (short-lived handoff; overwrite freely)
 
-_Updated 2026-11-28 after reverting the WebRTC audio regression._
+_Updated 2026-11-28. The direct browser test felt responsive to the user. See HANDOVER.md for the next implementation step and current Twilio limits._
 
 ## Green
 - Repo cloned, Next.js 16 scaffolded, deps: `@elevenlabs/react`, `@elevenlabs/elevenlabs-js`, `tsx`, `dotenv`.
@@ -13,11 +13,16 @@ _Updated 2026-11-28 after reverting the WebRTC audio regression._
 - Several main-page AI sessions completed with transcription and scorecards; the friend clearly heard the AI. The user reported 3–4 seconds of perceived delay and jerky playback.
 - ElevenLabs server turn metrics on a tuned comparison call were 1.91 seconds for the first response and about 0.85 seconds for the next two. The remaining perceived delay likely lies in the browser/Windows/Phone Link audio path, but this is not yet isolated.
 - The first WebRTC comparison failed audibility in both directions. Browser session is back on the previously working WebSocket transport; session API returns only its signed URL. A short live retest is pending.
-- GreatUniHack reference uses direct Twilio → ElevenLabs call audio. The user confirmed that this Twilio account blocks at caller ID verification without payment, so it is out of scope for the free demo.
+- Two failed sessions at 16:37 and 16:41 received only the app's synthetic "Hello?" before generating audio in about 0.5 seconds. The automatic fake greeting was removed so no real phone audio is easier to detect.
+- One-click flow now launches `tel:` from the local server, invokes Phone Link Call and Transfer to PC through UI Automation, switches the Windows default devices, and connects AI. Local Phone Link inspection found its Call button; the full sequence still needs a live call test.
+- The user tried the Phone Link route again and reported the audio remained on the laptop, with no AI voice or receptionist transcription on the phone. For the under-one-second target, the user accepts a direct browser call instead.
+- The friend tested the public `caller_home` talk-to page on her phone. The user described the timing as perfect and asked for a less generic call interface initiated from the laptop.
+- The Twilio dashboard test rang the phone using its stock speech recognition template. The native ElevenLabs path is implemented in the app and gated on `EL_PHONE_NUMBER_ID`. The trial blocks real-time streams and no number is imported.
 
 ## Red / not started
 - Direct Twilio route is blocked by the user's no-payment requirement. Do not ask for caller ID verification again.
-- WebRTC is not usable for this demo until its audio route is diagnosed. Phone Link still needs manual Call and Transfer to PC steps. A WebSocket retest is pending.
+- Phone Link remains unreliable for this demo even with one-click automation and adds audio relays. It is not the primary path for the sub-second target.
+- The custom browser ringing UI works locally. Its phone link needs public HTTPS and the complete call needs a live phone check.
 
 ## Next command
-With `npm run dev` at http://localhost:3000, refresh the main page, then Call the receptionist → Phone Link Call + Transfer to PC → PC call is working — connect AI. Confirm both audio directions and transcript before any further latency tuning.
+Run `node scripts/browser-call-server.mjs` and finish HTTPS access for the guest page. See HANDOVER.md for the working hosted fallback and tunnel status.

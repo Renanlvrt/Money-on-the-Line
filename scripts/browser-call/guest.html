@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Incoming call | Money on the Line</title>
+<style>
+  :root { color-scheme: dark; font-family: system-ui, sans-serif; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100dvh; display: grid; place-items: center; padding: 24px; background: linear-gradient(160deg,#102e36,#090e17 60%,#16241b); color: white; }
+  main { width: min(440px,100%); min-height: min(700px,calc(100dvh - 48px)); display: flex; flex-direction: column; align-items: center; text-align: center; padding: 44px 24px 28px; border: 1px solid #ffffff20; border-radius: 38px; background: #14232aaa; box-shadow: 0 25px 75px #0008; }
+  .eyebrow { color: #a7d4ca; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .14em; }
+  .avatar { margin: 65px 0 20px; width: 140px; height: 140px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(145deg,#42ad88,#175d6c); color: #eafff6; font-size: 62px; font-weight: 700; box-shadow: 0 0 0 12px #ffffff0d; }
+  .incoming .avatar { animation: ring 1.4s infinite; }
+  @keyframes ring { 50% { transform: scale(1.06); box-shadow: 0 0 0 30px #4bffc01a; } }
+  h1 { margin: 0 0 6px; font-size: 34px; }
+  #status { color: #b7d3cb; font-size: 17px; }
+  .spacer { flex: 1; min-height: 60px; }
+  .actions { display: flex; gap: 42px; justify-content: center; width: 100%; }
+  button { appearance: none; border: 0; color: white; font: inherit; font-weight: 700; cursor: pointer; }
+  .round { width: 76px; height: 76px; border-radius: 50%; font-size: 30px; }
+  .answer { background: #3fc780; }
+  .decline, .end { background: #e45168; }
+  .minor { padding: 10px 16px; border-radius: 12px; background: #ffffff18; font-size: 13px; }
+  .caption { margin: 18px 0 0; color: #9fb8b1; font-size: 12px; }
+  #error { color: #ff9cab; min-height: 1.5em; }
+  #transcript { width: 100%; max-height: 155px; overflow: auto; text-align: left; font-size: 13px; line-height: 1.4; }
+  #transcript p { margin: 6px 0; padding: 8px; background: #ffffff0e; border-radius: 10px; }
+</style>
+<main id="screen">
+  <div class="eyebrow">Money on the Line · browser call demo</div>
+  <div class="avatar">G</div>
+  <h1>Gemma</h1>
+  <div id="status">Waiting for a call from the laptop</div>
+  <p id="error"></p>
+  <div id="transcript"></div>
+  <div class="spacer"></div>
+  <div id="incoming-actions" class="actions" hidden>
+    <div><button id="decline" class="round decline" aria-label="Decline call">✕</button><div class="caption">Decline</div></div>
+    <div><button id="answer" class="round answer" aria-label="Answer call">☎</button><div class="caption">Answer</div></div>
+  </div>
+  <button id="end" class="round end" aria-label="End call" hidden>☎</button>
+  <button id="alerts" class="minor">Enable ring sound</button>
+  <p class="caption">Keep this page open. Answering connects your microphone directly to the AI.</p>
+</main>
+<script src="/sdk.js?key=__GUEST_KEY__"></script>
+<script>
+const AGENT_ID='__AGENT_ID__';
+const key=new URLSearchParams(location.search).get('key');
+const $=id=>document.getElementById(id);
+const post=(path,payload={})=>fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key,...payload})}).then(r=>r.json());
+let conversation=null,seenVersion=0,ringTimer=null,audioContext=null,answering=false;
+function setStatus(text){$('status').textContent=text;}
+function stopRing(){if(ringTimer)clearInterval(ringTimer);ringTimer=null;}
+function beep(){
+  if(!audioContext)return;
+  try { const start=audioContext.currentTime; for(const [freq,offset] of [[440,0],[554,.25]]){const o=audioContext.createOscillator(),g=audioContext.createGain();o.frequency.value=freq;o.type='sine';g.gain.setValueAtTime(.0001,start+offset);g.gain.exponentialRampToValueAtTime(.06,start+offset+.02);g.gain.exponentialRampToValueAtTime(.0001,start+offset+.22);o.connect(g).connect(audioContext.destination);o.start(start+offset);o.stop(start+offset+.23);} }catch{}
+}
+function showIncoming(){
+  $('screen').classList.add('incoming');
+  $('incoming-actions').hidden=false;$('end').hidden=true;
+  setStatus('Incoming browser call…');
+  stopRing();beep();ringTimer=setInterval(beep,1800);
+  navigator.vibrate?.([250,150,250]);
+}
+function showWaiting(message='Waiting for a call from the laptop'){
+  stopRing();$('screen').classList.remove('incoming');$('incoming-actions').hidden=true;$('end').hidden=true;setStatus(message);
+}
+async function refresh(){
+  try{
+    const r=await fetch('/api/state?key='+encodeURIComponent(key),{cache:'no-store'});const s=await r.json();
+    if(!r.ok)throw Error(s.error||'Call status unavailable');
+    if(s.status==='ringing'&&s.version!==seenVersion&&!answering){seenVersion=s.version;showIncoming();}
+    if((s.status==='ended'||s.status==='declined'||s.status==='failed')&&conversation){const c=conversation;conversation=null;await c.endSession();showWaiting('Call ended');}
+    else if((s.status==='ended'||s.status==='declined'||s.status==='failed')&&!answering&&$('screen').classList.contains('incoming'))showWaiting('Call ended');
+  }catch(e){$('error').textContent=e.message;}
+}
+$('alerts').onclick=async()=>{audioContext??=new AudioContext();await audioContext.resume();beep();$('alerts').hidden=true;};
+$('decline').onclick=async()=>{await post('/api/end');showWaiting('Call declined');};
+$('answer').onclick=async()=>{
+  if(answering)return;answering=true;stopRing();$('screen').classList.remove('incoming');$('incoming-actions').hidden=true;setStatus('Connecting…');$('error').textContent='';
+  try{
+    // Start inside the tap handler so mobile browsers can unlock microphone and playback.
+    const connecting=ElevenLabsClient.Conversation.startSession({
+      agentId:AGENT_ID,connectionType:'webrtc',
+      onMessage:m=>{if(!m.message)return;const p=document.createElement('p');p.textContent=(m.source==='ai'?'Gemma: ':'You: ')+m.message;$('transcript').appendChild(p);$('transcript').scrollTop=$('transcript').scrollHeight;},
+      onError:e=>{$('error').textContent=String(e);},
+      onDisconnect:()=>{post('/api/end').catch(()=>{});conversation=null;showWaiting('Call ended');}
+    });
+    const answered=post('/api/answer');
+    conversation=await connecting;
+    const result=await answered;if(!result.ok)throw Error('Call was no longer ringing');
+    const id=conversation.getId();await post('/api/conversation',{id});
+    answering=false;setStatus('Connected · speak normally');$('end').hidden=false;
+  }catch(e){answering=false;$('error').textContent=e.message||String(e);await post('/api/failed');showWaiting('Could not connect');}
+};
+$('end').onclick=async()=>{const c=conversation;conversation=null;if(c)await c.endSession();await post('/api/end');showWaiting('Call ended');};
+refresh();setInterval(refresh,700);
+</script>
+</html>

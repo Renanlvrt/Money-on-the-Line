@@ -66,3 +66,6 @@ next-env.d.ts
 *.key
 *.p12
 secrets/
+
+# local tunnel binaries / caches (Codex)
+/.tools/

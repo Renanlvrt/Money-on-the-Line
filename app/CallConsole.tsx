@@ -8,33 +8,35 @@ import { waitForGreeting, type GreetingWatch } from "@/lib/client/greeting";
 import { watchForAnswer, phoneLink, phoneLinkResult, type AnswerWatch } from "@/lib/client/answer";
 
 type Line = { role: "agent" | "user"; text: string };
+type PhoneRoute = Route | "twilio";
 
 interface SessionInfo {
   signedUrl: string;
   dynamicVariables: Record<string, string | number>;
   firstMessage: string;
-  tts?: { modelId: string; stability: number; similarityBoost: number };
+  tts?: { modelId: string; stability: number; similarityBoost: number; speed?: number };
   voice?: { key: string; voiceId: string; kind: string };
   plan: { environment: EnvironmentId; scenario: { label: string; treatment: string }; persona: { name: string; age: number; area: string }; focus: string };
 }
 
-export default function CallConsoleWrapper() {
+export default function CallConsoleWrapper({ twilioConfigured }: { twilioConfigured: boolean }) {
   return (
     <ConversationProvider>
-      <CallConsole />
+      <CallConsole twilioConfigured={twilioConfigured} />
     </ConversationProvider>
   );
 }
 
-function CallConsole() {
+function CallConsole({ twilioConfigured }: { twilioConfigured: boolean }) {
   const router = useRouter();
   const [phone, setPhone] = useState("");
-  const [route, setRoute] = useState<Route>("speaker");
+  const [route, setRoute] = useState<PhoneRoute>(twilioConfigured ? "twilio" : "speaker");
   const [caller, setCaller] = useState<CallerChoice>(DEMO_CALLER);
   const [shuffling, setShuffling] = useState(false);
   const [receptionistId, setReceptionistId] = useState("receptionist:sarah");
   const [lines, setLines] = useState<Line[]>([]);
-  const [info, setInfo] = useState<SessionInfo | null>(null);
+  const [info, setInfo] = useState<Pick<SessionInfo, "plan"> | null>(null);
+  const [phoneConversation, setPhoneConversation] = useState("");
   const [error, setError] = useState("");
   const [phase, setPhase] = useState<"idle" | "starting" | "ringing" | "live" | "ending">("idle");
   const [transport, setTransport] = useState<"WebSocket" | "">("");
@@ -51,6 +53,51 @@ function CallConsole() {
       if (v.demoNumber && !localStorage.getItem("motl_phone")) setPhone(v.demoNumber);
     }).catch(() => {});
   }, []);
+
+  useEffect(() => {
+    if (!phoneConversation) return;
+    const abort = new AbortController();
+    let timer: ReturnType<typeof setTimeout>;
+    const query = new URLSearchParams({ receptionist: receptionistId });
+    const deadline = Date.now() + 12 * 60_000;
+    async function poll() {
+      try {
+        const response = await fetch(`/api/conversation/${encodeURIComponent(phoneConversation)}?${query}`, { signal: abort.signal });
+        if (response.ok && !abort.signal.aborted) {
+          const data = await response.json() as { status?: string; transcript?: Line[] };
+          if (abort.signal.aborted) return;
+          if (data.transcript) setLines(data.transcript);
+          if (data.status === "in-progress") setPhase("live");
+          if (data.status === "processing" || data.status === "done") {
+            setPhase("ending");
+            router.push(`/score/${encodeURIComponent(phoneConversation)}?${query}`);
+            return;
+          }
+          if (data.status === "failed") {
+            setError("The phone call did not connect. Check the Twilio Voice logs.");
+            setPhoneConversation("");
+            setPhase("idle");
+            return;
+          }
+        }
+      } catch {
+        // A new conversation may take a moment to appear.
+      }
+      if (abort.signal.aborted) return;
+      if (Date.now() >= deadline) {
+        setError("Call status timed out. Check the Twilio Voice logs before redialing.");
+        setPhoneConversation("");
+        setPhase("idle");
+        return;
+      }
+      timer = setTimeout(poll, 1500);
+    }
+    void poll();
+    return () => {
+      abort.abort();
+      clearTimeout(timer);
+    };
+  }, [phoneConversation, receptionistId, router]);
 
   const conversation = useConversation({
     onConnect: () => setPhase("live"),
@@ -83,8 +130,8 @@ function CallConsole() {
     setPhase("ending");
     watchRef.current?.stop();
     greetRef.current?.stop();
-    if (route === "cables" || route === "hfp") await phoneLink("hangup");
-    if (ROUTES[route].switchDefaults) await setAudioMode("normal").catch((e) => setError((e as Error).message));
+    if (route !== "laptop") await phoneLink("hangup");
+    if (route !== "twilio" && ROUTES[route].switchDefaults) await setAudioMode("normal").catch((e) => setError((e as Error).message));
     const id = idRef.current;
     if (id) router.push(`/score/${id}?receptionist=${encodeURIComponent(receptionistId)}`);
     else setPhase("idle");
@@ -96,10 +143,23 @@ function CallConsole() {
     setTransport("");
     endedRef.current = false;
     idRef.current = "";
-    if ((route === "cables" || route === "hfp") && !/^\+?\d[\d\s]{7,}$/.test(phone)) return setError("Enter the receptionist's phone number, e.g. +44 7… (receptionist)");
+    if (route !== "laptop" && !/^\+?\d[\d\s]{7,}$/.test(phone)) return setError("Enter the receptionist's phone number, e.g. +44 7… (receptionist)");
     localStorage.setItem("motl_phone", phone);
     setPhase("starting");
     try {
+      if (route === "twilio") {
+        const response = await fetch("/api/call", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ...caller, receptionistId }),
+        });
+        const call = await response.json() as { error?: string; conversationId?: string; plan?: SessionInfo["plan"] };
+        if (!response.ok || !call.conversationId || !call.plan) throw new Error(call.error ?? "Could not start the phone call.");
+        setInfo({ plan: call.plan });
+        setPhase("ringing");
+        setPhoneConversation(call.conversationId);
+        return;
+      }
       // Phone Link establishes a usable PC call with the laptop devices first.
       // After transfer, switch its active audio session to the virtual cables.
       if (ROUTES[route].switchDefaults) await setAudioMode("normal");
@@ -138,6 +198,10 @@ function CallConsole() {
         setPhase("ringing");
         const g = waitForGreeting(setLevel);
         greetRef.current = g;
+        // Dial from the iPhone via Phone Link, keeping the call audio on the phone (tap Speaker on the iPhone).
+        phoneLinkResult("dialphone", phone).then((d) => {
+          if (!d.ok && !endedRef.current) setError(`Phone Link could not dial: ${d.error || d.output || "dial on the iPhone by hand"}`);
+        });
         const r = await g.promise;
         if (endedRef.current || r === "cancelled") return;
         if (r === "timeout") throw new Error("Nobody answered within 90 s.");
@@ -169,7 +233,7 @@ function CallConsole() {
     } catch (e) {
       setError((e as Error).message);
       setPhase("idle");
-      if (ROUTES[route].switchDefaults) await setAudioMode("normal").catch(() => {});
+      if (route !== "twilio" && ROUTES[route].switchDefaults) await setAudioMode("normal").catch(() => {});
     }
   }
 
@@ -186,6 +250,7 @@ function CallConsole() {
   }
 
   const live = phase === "live" || phase === "starting" || phase === "ringing";
+  const busy = live || phase === "ending";
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_1.1fr]">
@@ -199,11 +264,11 @@ function CallConsole() {
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="sm:col-span-2">
             <label className="label">Receptionist&apos;s phone number</label>
-            <input className="input font-mono text-lg" placeholder="+44 7… (receptionist)" value={phone} onChange={(e) => setPhone(e.target.value)} disabled={live} />
+            <input className="input font-mono text-lg" placeholder="+44 7… (receptionist)" value={phone} onChange={(e) => setPhone(e.target.value)} disabled={busy || route === "twilio"} />
           </div>
           <div>
             <label className="label">Receptionist</label>
-            <select className="input" value={receptionistId} onChange={(e) => setReceptionistId(e.target.value)} disabled={live}>
+            <select className="input" value={receptionistId} onChange={(e) => setReceptionistId(e.target.value)} disabled={busy}>
               <option value="receptionist:sarah">Sarah (front desk)</option>
               <option value="receptionist:jo">Jo (new hire)</option>
             </select>
@@ -237,10 +302,11 @@ function CallConsole() {
           </div>
           <div className="sm:col-span-2">
             <label className="label">Phone line</label>
-            <select className="input" value={route} onChange={(e) => setRoute(e.target.value as Route)} disabled={live}>
+            <select className="input" value={route} onChange={(e) => setRoute(e.target.value as PhoneRoute)} disabled={busy}>
+              {twilioConfigured && <option value="twilio">Twilio · ElevenLabs AI</option>}
               {(Object.keys(ROUTES) as Route[]).map((r) => <option key={r} value={r}>{ROUTES[r].label}</option>)}
             </select>
-            <p className="mt-1 text-xs text-muted">{ROUTES[route].hint}</p>
+            <p className="mt-1 text-xs text-muted">{route === "twilio" ? "Calls the verified demo phone." : ROUTES[route].hint}</p>
           </div>
         </div>
 
@@ -250,6 +316,8 @@ function CallConsole() {
           <button className="btn-money w-full text-lg" onClick={start} disabled={phase === "ending"}>
             {phase === "ending" ? "Scoring the call…" : "📞  Call the receptionist"}
           </button>
+        ) : route === "twilio" ? (
+          <p className="text-sm text-muted">Answer and hang up on the demo phone. The scorecard opens after the call.</p>
         ) : (
           <button className="btn-bad w-full text-lg" onClick={hangUp}>End AI &amp; score</button>
         )}
@@ -266,19 +334,20 @@ function CallConsole() {
             <p className="text-sm text-muted">
               {info ? `${info.plan.scenario.label} · ${ENVIRONMENTS[info.plan.environment].label} · focus: ${info.plan.focus}` : "Waiting to call"}
             </p>
+            {phoneConversation && <p className="text-xs text-muted">Twilio phone call · ElevenLabs voice</p>}
             {transport && <p className="text-xs text-muted">Audio transport: {transport}</p>}
           </div>
           <span className={`ml-auto rounded-full px-3 py-1 text-xs ${live ? "bg-money/15 text-money" : "bg-white/5 text-muted"}`}>
-            {phase === "starting" ? "connecting…" : phase === "ringing" ? "ringing… waiting for answer" : phase === "live" ? (conversation.isSpeaking ? "caller speaking" : "listening") : phase === "ending" ? "scoring" : "idle"}
+            {phase === "starting" ? "connecting…" : phase === "ringing" ? (route === "twilio" ? "waiting for answer" : "ringing… waiting for answer") : phase === "live" ? (route === "twilio" ? "on the call" : conversation.isSpeaking ? "caller speaking" : "listening") : phase === "ending" ? "scoring" : "idle"}
           </span>
         </div>
 
         <div className="mt-5 flex-1 space-y-3 overflow-y-auto pr-1">
-          {phase === "ringing" && (
+          {phase === "ringing" && route !== "twilio" && (
             <div className="rounded-2xl border border-line p-4">
               {route === "speaker" ? (
                 <>
-                  <p className="text-sm">📞 Ring the receptionist from your iPhone and put it on speaker next to the laptop. Alex answers as soon as they&apos;ve said hello.</p>
+                  <p className="text-sm">📞 Ringing from your iPhone… tap <b>Speaker</b> on the iPhone and keep it next to the laptop. Alex answers as soon as they&apos;ve said hello.</p>
                   <button className="btn-money mt-3 w-full" onClick={() => greetRef.current?.skip()}>▶ Start talking now</button>
                 </>
               ) : (
@@ -288,7 +357,7 @@ function CallConsole() {
               <p className="mt-1 text-[10px] uppercase tracking-wider text-muted">{route === "speaker" ? "laptop mic (listening for hello)" : "line audio"}</p>
             </div>
           )}
-          {lines.length === 0 && <p className="text-sm text-muted">The live transcript appears here. In phone mode the caller stays silent until the receptionist answers.</p>}
+          {lines.length === 0 && <p className="text-sm text-muted">{route === "twilio" ? "The transcript appears when ElevenLabs makes it available." : "The live transcript appears here. In phone mode the caller stays silent until the receptionist answers."}</p>}
           {lines.map((l, i) => (
             <div key={i} className={`max-w-[85%] rounded-2xl px-4 py-2 text-sm ${l.role === "agent" ? "bg-money/10 text-foreground" : "ml-auto bg-white/5"}`}>
               <p className="mb-0.5 text-[10px] uppercase tracking-wider text-muted">{l.role === "agent" ? "Mystery patient (AI)" : "Receptionist"}</p>

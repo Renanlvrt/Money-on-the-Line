@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Browser call | Money on the Line</title>
+<style>
+  :root { color-scheme: dark; font-family: system-ui, sans-serif; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: radial-gradient(circle at top,#133f32,#080d13 65%); color: #eaf5f1; }
+  main { width: min(720px,calc(100vw - 32px)); padding: 28px; border: 1px solid #28483f; border-radius: 28px; background: #101a1d; box-shadow: 0 20px 70px #0008; }
+  .eyebrow { color: #44dda7; font-size: 12px; font-weight: 700; letter-spacing: .15em; text-transform: uppercase; }
+  h1 { margin: 8px 0; font-size: clamp(28px,5vw,42px); }
+  p { color: #a9c3bb; line-height: 1.5; }
+  .phone { margin: 25px auto; width: min(310px,100%); min-height: 350px; display: grid; place-items: center; text-align: center; border: 8px solid #25312f; border-radius: 44px; background: linear-gradient(155deg,#153a32,#0b171b 70%); padding: 25px; }
+  .avatar { width: 100px; height: 100px; display: grid; place-items: center; border-radius: 50%; background: #235947; color: #aaffd9; font-size: 42px; font-weight: 700; }
+  .ringing .avatar { animation: pulse 1.2s infinite; }
+  @keyframes pulse { 50% { box-shadow: 0 0 0 24px #44dda722; transform: scale(1.04); } }
+  .name { margin: 16px 0 2px; font-size: 26px; font-weight: 700; }
+  .status { color: #b4d2c7; }
+  .actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  button, a.button { appearance: none; border: 0; border-radius: 14px; padding: 14px 20px; font: inherit; font-weight: 700; cursor: pointer; text-decoration: none; }
+  .primary { background: #44dda7; color: #062016; }
+  .danger { background: #e85e72; color: white; }
+  .secondary { background: #263b37; color: white; }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  .linkbox { padding: 16px; border: 1px solid #28483f; border-radius: 16px; background: #0a1214; }
+  .linkbox code { display: block; overflow-wrap: anywhere; font-size: 12px; color: #b8ead5; }
+  .small { font-size: 13px; }
+  #error { color: #ff9fac; min-height: 1.5em; }
+</style>
+<main>
+  <div class="eyebrow">Money on the Line · live demo</div>
+  <h1>Call the receptionist</h1>
+  <p>Her phone browser shows an incoming call. When she answers, the AI speaks directly to her browser with no Bluetooth relay.</p>
+  <div id="phone" class="phone">
+    <div>
+      <div class="avatar">G</div>
+      <div class="name">Gemma</div>
+      <div id="status" class="status">Ready to call</div>
+    </div>
+    <div class="actions">
+      <button id="call" class="primary">Call receptionist</button>
+      <button id="end" class="danger" hidden>End call</button>
+    </div>
+  </div>
+  <div class="linkbox">
+    <strong>One-time setup on her phone</strong>
+    <p class="small">Send this guest link once and ask her to keep it open. After that, your Call button makes the incoming-call screen appear.</p>
+    <code id="guest-link">Starting secure link…</code>
+    <div class="actions" style="justify-content:flex-start;margin-top:12px"><button id="copy" class="secondary" disabled>Copy guest link</button><a id="score" class="button secondary" hidden>Open scorecard</a></div>
+  </div>
+  <p id="error" class="small"></p>
+</main>
+<script>
+const key = new URLSearchParams(location.search).get('key');
+const $ = id => document.getElementById(id);
+const post = (path, payload={}) => fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key,...payload})}).then(r=>r.json());
+let last = '';
+async function refresh(){
+  try {
+    const r = await fetch('/api/state?key='+encodeURIComponent(key),{cache:'no-store'});
+    const s = await r.json();
+    if (!r.ok) throw Error(s.error||'Status unavailable');
+    const statuses={idle:'Ready to call',ringing:'Ringing on her phone…',live:'In conversation',ended:'Call ended',declined:'Call declined',failed:'Connection failed'};
+    $('status').textContent=statuses[s.status]||s.status;
+    $('phone').classList.toggle('ringing',s.status==='ringing');
+    $('call').disabled=!s.guestUrl||s.status==='ringing'||s.status==='live';
+    $('end').hidden=s.status!=='ringing'&&s.status!=='live';
+    $('guest-link').textContent=s.guestUrl||'Starting secure link…';
+    $('copy').disabled=!s.guestUrl;
+    if(s.conversationId){$('score').href='http://localhost:3000/score/'+encodeURIComponent(s.conversationId)+'?receptionist=receptionist%3Asarah';$('score').hidden=false;}
+    if(last!==s.status){last=s.status;}
+  }catch(e){$('error').textContent=e.message;}
+}
+$('call').onclick=async()=>{ $('error').textContent=''; const r=await post('/api/start');if(!r.ok)$('error').textContent=r.error||'Call could not start';await refresh();};
+$('end').onclick=async()=>{await post('/api/end');await refresh();};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('guest-link').textContent);$('copy').textContent='Copied';setTimeout(()=>$('copy').textContent='Copy guest link',2000);}catch(e){$('error').textContent='Copy the link above manually.';}};
+refresh();setInterval(refresh,700);
+</script>
+</html>
