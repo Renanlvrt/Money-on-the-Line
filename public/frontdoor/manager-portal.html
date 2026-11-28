@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FrontDoor: Manager Overview (Durham Dental Studio)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ground: #F5F5F2;
+      --surface: #FFFFFF;
+      --tonal: #EFEFE9;
+      --hairline: #DFDFD9;
+      --hairline-strong: #CACAC2;
+      --botanical: #132A22;
+      --botanical-muted: #B9D2C7;
+      --accent: #184E3B;
+      --accent-tint: #E8F2EE;
+      --attention: #A83E24;
+      --attention-tint: #FAECE8;
+      --ink: #141816;
+      --ink-muted: #525A56;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    ::selection {
+      background: var(--accent);
+      color: var(--ground);
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    body {
+      font-family: 'Hanken Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--ground);
+      color: var(--ink);
+      min-height: 100vh;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+    .mono { font-family: 'JetBrains Mono', monospace; font-size: 12.5px; }
+
+    .state-radio {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .app-shell {
+      display: grid;
+      grid-template-columns: 256px 1fr;
+      min-height: 100vh;
+    }
+
+    /* Committed Botanical Sidebar (UI drawing.pdf Page 1) */
+    .sidebar {
+      background: var(--botanical);
+      color: var(--ground);
+      padding: 28px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .brand-block {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 6px 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .biz-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: var(--ground);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .biz-meta-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--ground);
+    }
+
+    .biz-meta-sub {
+      font-size: 12.5px;
+      color: var(--botanical-muted);
+      margin-top: 2px;
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 18px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      color: var(--botanical-muted);
+      font-size: 14.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+      user-select: none;
+    }
+
+    .nav-item:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--ground);
+    }
+
+    #v-reports:checked ~ .app-shell label[for="v-reports"],
+    #v-logs:checked ~ .app-shell label[for="v-logs"],
+    #v-tracker:checked ~ .app-shell label[for="v-tracker"] {
+      background: rgba(255, 255, 255, 0.13);
+      border-color: rgba(255, 255, 255, 0.22);
+      color: var(--ground);
+    }
+
+    .sidebar-footer {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .switch-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: var(--ground);
+      font-size: 13.5px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background-color 0.15s ease;
+    }
+
+    .switch-link:hover {
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    .status-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 6px;
+      font-size: 12.5px;
+      color: var(--botanical-muted);
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #68B894;
+      flex-shrink: 0;
+    }
+
+    /* Main Stage */
+    .main-stage {
+      padding: 36px 44px;
+      max-width: 1240px;
+      width: 100%;
+    }
+
+    .view-panel { display: none; }
+    #v-reports:checked ~ .app-shell #panel-reports,
+    #v-logs:checked ~ .app-shell #panel-logs,
+    #v-tracker:checked ~ .app-shell #panel-tracker {
+      display: block;
+    }
+
+    .page-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+
+    .page-head h1 {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .page-head p.sub {
+      color: var(--ink-muted);
+      font-size: 14.5px;
+      margin-top: 4px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+
+    .pill-pass { background: var(--accent-tint); color: var(--accent); }
+    .pill-warn { background: var(--attention-tint); color: var(--attention); }
+    .pill-neutral { background: var(--tonal); color: var(--ink); border: 1px solid var(--hairline-strong); }
+
+    /* Master-Detail Ledger (Used in Reports & Logs) */
+    .ledger-grid {
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 18px;
+      overflow: hidden;
+    }
+
+    .ledger-list {
+      border-right: 1px solid var(--hairline);
+    }
+
+    .ledger-head {
+      display: grid;
+      grid-template-columns: 1fr 124px;
+      padding: 14px 22px;
+      background: var(--tonal);
+      border-bottom: 1px solid var(--hairline);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .ledger-head span:last-child { text-align: right; }
+
+    .ledger-row {
+      display: grid;
+      grid-template-columns: 1fr 124px;
+      align-items: center;
+      gap: 14px;
+      padding: 16px 22px;
+      border-bottom: 1px solid var(--hairline);
+      cursor: pointer;
+      transition: background-color 0.14s ease;
+    }
+
+    .ledger-row:last-child { border-bottom: none; }
+    .ledger-row:hover { background: #FAFAF7; }
+
+    #r-1:checked ~ .app-shell label[for="r-1"],
+    #r-2:checked ~ .app-shell label[for="r-2"],
+    #r-3:checked ~ .app-shell label[for="r-3"],
+    #r-4:checked ~ .app-shell label[for="r-4"],
+    #l-1:checked ~ .app-shell label[for="l-1"],
+    #l-2:checked ~ .app-shell label[for="l-2"],
+    #l-3:checked ~ .app-shell label[for="l-3"],
+    #l-4:checked ~ .app-shell label[for="l-4"] {
+      background: var(--accent-tint);
+    }
+
+    .row-main {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .row-title {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .row-sub {
+      font-size: 13px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .row-date {
+      text-align: right;
+      font-size: 13px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    /* Right Inspector */
+    .inspector {
+      padding: 24px 26px;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .inspector-pane { display: none; flex-direction: column; gap: 20px; }
+
+    #r-1:checked ~ .app-shell #insp-r1,
+    #r-2:checked ~ .app-shell #insp-r2,
+    #r-3:checked ~ .app-shell #insp-r3,
+    #r-4:checked ~ .app-shell #insp-r4,
+    #l-1:checked ~ .app-shell #insp-l1,
+    #l-2:checked ~ .app-shell #insp-l2,
+    #l-3:checked ~ .app-shell #insp-l3,
+    #l-4:checked ~ .app-shell #insp-l4 {
+      display: flex;
+    }
+
+    .inspector h2 {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .inspector-meta {
+      font-size: 13.5px;
+      color: var(--ink-muted);
+      margin-top: 4px;
+    }
+
+    .rubric-section h3 {
+      font-size: 14.5px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .rubric-list {
+      list-style: none;
+      display: grid;
+      gap: 10px;
+    }
+
+    .rubric-item {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 6px 12px;
+      align-items: center;
+      padding: 8px 10px 12px;
+      border-bottom: 1px solid var(--hairline);
+      font-size: 13.5px;
+    }
+
+    .rubric-item:last-child { border-bottom: none; padding-bottom: 0; }
+
+    .rubric-track {
+      grid-column: 1 / -1;
+      height: 4px;
+      background: var(--tonal);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .rubric-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+    }
+
+    .rubric-fill.warn { background: var(--attention); }
+
+    /* Transcript + Diagnostic Inspector (Logs) */
+    .diagnostic-box {
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: var(--attention-tint);
+      color: var(--ink);
+      font-size: 13.5px;
+      line-height: 1.5;
+    }
+
+    .diagnostic-box.ok {
+      background: var(--accent-tint);
+    }
+
+    .diagnostic-title {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--attention);
+      margin-bottom: 4px;
+    }
+
+    .diagnostic-box.ok .diagnostic-title {
+      color: var(--accent);
+    }
+
+    .transcript-box {
+      background: var(--ground);
+      border: 1px solid var(--hairline);
+      border-radius: 12px;
+      padding: 16px 18px;
+      display: grid;
+      gap: 12px;
+      font-size: 13.5px;
+    }
+
+    .turn-line {
+      display: grid;
+      gap: 2px;
+    }
+
+    .turn-speaker {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    /* Channel Icon & Table (Tracker) */
+    .channel-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .channel-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--tonal);
+      color: var(--ink);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .surface-box {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 18px;
+      overflow: hidden;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .data-table th {
+      text-align: left;
+      padding: 14px 22px;
+      font-size: 13px;
+      font-weight: 700;
+      background: var(--tonal);
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .data-table th:last-child,
+    .data-table td:last-child {
+      border-left: 1px solid var(--hairline);
+      width: 170px;
+      text-align: right;
+    }
+
+    .data-table td {
+      padding: 16px 22px;
+      border-bottom: 1px solid var(--hairline);
+      font-size: 14px;
+      vertical-align: middle;
+    }
+
+    .data-table tr:last-child td { border-bottom: none; }
+
+    @media (max-width: 1100px) {
+      .ledger-grid { grid-template-columns: 1fr; }
+      .ledger-list { border-right: none; border-bottom: 1px solid var(--hairline); }
+    }
+
+    @media (max-width: 860px) {
+      .app-shell { grid-template-columns: 1fr; }
+      .main-stage { padding: 24px 20px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .nav-item, .ledger-row, .switch-link { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <input class="state-radio" type="radio" name="mgr-view" id="v-reports" checked />
+  <input class="state-radio" type="radio" name="mgr-view" id="v-logs" />
+  <input class="state-radio" type="radio" name="mgr-view" id="v-tracker" />
+
+  <input class="state-radio" type="radio" name="rep-select" id="r-1" checked />
+  <input class="state-radio" type="radio" name="rep-select" id="r-2" />
+  <input class="state-radio" type="radio" name="rep-select" id="r-3" />
+  <input class="state-radio" type="radio" name="rep-select" id="r-4" />
+
+  <input class="state-radio" type="radio" name="log-select" id="l-1" checked />
+  <input class="state-radio" type="radio" name="log-select" id="l-2" />
+  <input class="state-radio" type="radio" name="log-select" id="l-3" />
+  <input class="state-radio" type="radio" name="log-select" id="l-4" />
+
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div>
+        <div class="brand-block">
+          <div class="biz-avatar">DD</div>
+          <div>
+            <div class="biz-meta-title">Durham Dental Studio</div>
+            <div class="biz-meta-sub">4-Chair Private &amp; Mixed · UK</div>
+          </div>
+        </div>
+
+        <nav class="nav-list" aria-label="Manager Navigation">
+          <label class="nav-item" for="v-reports">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            <span>Reports</span>
+          </label>
+          <label class="nav-item" for="v-logs">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+            <span>Logs</span>
+          </label>
+          <label class="nav-item" for="v-tracker">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <span>Tracker</span>
+          </label>
+        </nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <a class="switch-link" href="staff-training.html">
+          <span>Staff Learning Portal</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </a>
+        <div class="status-line">
+          <span class="status-dot"></span>
+          <span>PECR Reg 19 &amp; ICO Notice Active</span>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-stage">
+      <!-- REPORTS -->
+      <section class="view-panel" id="panel-reports">
+        <div class="page-head">
+          <div>
+            <h1>Reports</h1>
+            <p class="sub">Past clinic calibration audits and current 14-criterion UK dental rubric breakdown.</p>
+          </div>
+          <span class="pill pill-pass tabular">Latest Score: 86 / 100</span>
+        </div>
+
+        <div class="ledger-grid">
+          <div class="ledger-list">
+            <div class="ledger-head">
+              <span>Report</span>
+              <span>Date</span>
+            </div>
+
+            <label class="ledger-row" for="r-1">
+              <div class="row-main">
+                <div>
+                  <div class="row-title">Latest Calibration Audit: Invisalign &amp; Implant Desk</div>
+                  <div class="row-sub">Current 14-criterion UK dental rubric evaluation</div>
+                </div>
+                <span class="pill pill-pass tabular">86 / 100</span>
+              </div>
+              <div class="row-date tabular">28 Nov 2026</div>
+            </label>
+
+            <label class="ledger-row" for="r-2">
+              <div class="row-main">
+                <div>
+                  <div class="row-title">Invisalign Price Shopper: Calibration Re-Test</div>
+                  <div class="row-sub">Indicative bracket + £95 3D iTero scan inclusions</div>
+                </div>
+                <span class="pill pill-pass tabular">84 / 100</span>
+              </div>
+              <div class="row-date tabular">24 Nov 2026</div>
+            </label>
+
+            <label class="ledger-row" for="r-3">
+              <div class="row-main">
+                <div>
+                  <div class="row-title">Anxious New Patient: Safe-Exit Verification</div>
+                  <div class="row-sub">Warm reassurance, zero fake calendar slots</div>
+                </div>
+                <span class="pill pill-neutral tabular">72 / 100</span>
+              </div>
+              <div class="row-date tabular">21 Nov 2026</div>
+            </label>
+
+            <label class="ledger-row" for="r-4">
+              <div class="row-main">
+                <div>
+                  <div class="row-title">Initial Baseline Audit: High-Ticket Enquiries</div>
+                  <div class="row-sub">Pre-training benchmark before AI voice roleplay</div>
+                </div>
+                <span class="pill pill-warn tabular">54 / 100</span>
+              </div>
+              <div class="row-date tabular">14 Nov 2026</div>
+            </label>
+          </div>
+
+          <aside class="inspector" aria-label="Criterion Breakdown">
+            <!-- Current / Latest Report (28 Nov 2026) -->
+            <div class="inspector-pane" id="insp-r1">
+              <div>
+                <h2>Latest Calibration Audit · 86 / 100</h2>
+                <p class="inspector-meta">28 Nov 2026 · Current Criterion Breakdown</p>
+              </div>
+              <div class="rubric-section">
+                <h3>14-Criterion UK Dental Rubric</h3>
+                <ul class="rubric-list tabular">
+                  <li class="rubric-item">
+                    <span><span class="mono">D1</span> First Impression &amp; Warmth</span>
+                    <strong>9 / 10</strong>
+                    <div class="rubric-track"><div class="rubric-fill" style="width:90%"></div></div>
+                  </li>
+                  <li class="rubric-item">
+                    <span><span class="mono">D2</span> Empathy &amp; Reassurance</span>
+                    <strong>13 / 15</strong>
+                    <div class="rubric-track"><div class="rubric-fill" style="width:87%"></div></div>
+                  </li>
+                  <li class="rubric-item">
+                    <span><span class="mono">D3</span> Discovery &amp; Motivation</span>
+                    <strong>12 / 15</strong>
+                    <div class="rubric-track"><div class="rubric-fill" style="width:80%"></div></div>
+                  </li>
+                  <li class="rubric-item">
+                    <span><span class="mono">D4</span> CMA Value-First Fee Framing</span>
+                    <strong>22 / 25</strong>
+                    <div class="rubric-track"><div class="rubric-fill" style="width:88%"></div></div>
+                  </li>
+                  <li class="rubric-item">
+                    <span><span class="mono">D5</span> Booking &amp; Safe-Exit Control</span>
+                    <strong>21 / 25</strong>
+                    <div class="rubric-track"><div class="rubric-fill" style="width:84%"></div></div>
+                  </li>
+                  <li class="rubric-item">
+                    <span><span class="mono">D6</span> Lead Capture &amp; Close</span>
+                    <strong>9 / 10</strong>
+                    <div class="rubric-track"><div class="rubric-fill" style="width:90%"></div></div>
+                  </li>
+                  <li class="rubric-item">
+                    <span><span class="mono">D7</span> GDC / CQC Safety Gate</span>
+                    <span class="pill pill-pass">Clear</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- Report 2 (24 Nov 2026) -->
+            <div class="inspector-pane" id="insp-r2">
+              <div>
+                <h2>Invisalign Price Shopper · 84 / 100</h2>
+                <p class="inspector-meta">24 Nov 2026 · Criterion Breakdown</p>
+              </div>
+              <div class="rubric-section">
+                <h3>14-Criterion UK Dental Rubric</h3>
+                <ul class="rubric-list tabular">
+                  <li class="rubric-item">
+                    <span><span class="mono">D1</span> First Impression &amp; Warmth</span>
+                    <strong>9 / 10</strong>
+                    <div class="rubric-track"><div class="rubric-fill" style="width:90%"></div></div>
+                  </li>
+                  <li class="rubric-item">
+                    <span><span class="mono">D2</span> Empathy &amp; Reassurance</span>
+                    <strong>12 / 15</strong>
+                    <div class="rubric-track"><div class="rubric-fill" style="width:80%"></div></div>
+                  </li>
+                  <li class="rubric-item">
+                    <span><span class="mono">D3</span> Discovery &amp; Motivation</span>
+                    <strong>12 / 15</strong>
+                    <div class="rubric-track"><div class="rubric-fill" style="width:80%"></div></div>
+                  </li>
+                  <li class="rubric-item">
+                    <span><span class="mono">D4</span> CMA Value-First Fee Framing</span>
+                    <strong>22 / 25</strong>
+                    <div class="rubric-track"><div class="rubric-fill" style="width:88%"></div></div>
+                  </li>
+                  <li class="rubric-item">
+                    <span><span class="mono">D5</span> Booking &amp; Safe-Exit Control</span>
+                    <strong>20 / 25</strong>
+                    <div class="rubric-track"><div class="rubric-fill" style="width:80%"></div></div>
+                  </li>
+                  <li class="rubric-item">
+                    <span><span class="mono">D6</span> Lead Capture &amp; Close</span>
+                    <strong>9 / 10</strong>
+                    <div class="rubric-track"><div class="rubric-fill" style="width:90%"></div></div>
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- Report 3 (21 Nov 2026) -->
+            <div class="inspector-pane" id="insp-r3">
+              <div>
+                <h2>Anxious New Patient · 72 / 100</h2>
+                <p class="inspector-meta">21 Nov 2026 · Criterion Breakdown</p>
+              </div>
+              <div class="rubric-section">
+                <h3>14-Criterion UK Dental Rubric</h3>
+                <ul class="rubric-list tabular">
+                  <li class="rubric-item">
+                    <span><span class="mono">D1</span> First Impression &amp; Warmth</span>
+                    <strong>8 / 10</strong>
+                    <div class="rubric-track"><div class="rubric-fill" style="width:80%"></div></div>
+                  </li>
+                  <li class="rubric-item">
+                    <span><span class="mono">D2</span> Empathy &amp; Reassurance</span>
+                    <strong>12 / 15</strong>
+                    <div class="rubric-track"><div class="rubric-fill" style="width:80%"></div></div>
+                  </li>
+                  <li class="rubric-item">
+                    <span><span class="mono">D3</span> Discovery &amp; Motivation</span>
+                    <strong>9 / 15</strong>
+                    <div class="rubric-track"><div class="rubric-fill warn" style="width:60%"></div></div>
+                  </li>
+                  <li class="rubric-item">
+                    <span><span class="mono">D4</span> CMA Value-First Fee Framing</span>
+                    <strong>18 / 25</strong>
+                    <div class="rubric-track"><div class="rubric-fill warn" style="width:72%"></div></div>
+                  </li>
+                  <li class="rubric-item">
+                    <span><span class="mono">D5</span> Booking &amp; Safe-Exit Control</span>
+                    <strong>17 / 25</strong>
+                    <div class="rubric-track"><div class="rubric-fill warn" style="width:68%"></div></div>
+                  </li>
+                  <li class="rubric-item">
+                    <span><span class="mono">D6</span> Lead Capture &amp; Close</span>
+                    <strong>8 / 10</strong>
+                    <div class="rubric-track"><div class="rubric-fill" style="width:80%"></div></div>
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- Report 4 (14 Nov 2026) -->
+            <div class="inspector-pane" id="insp-r4">
+              <div>
+                <h2>Initial Baseline Audit · 54 / 100</h2>
+                <p class="inspector-meta">14 Nov 2026 · Criterion Breakdown</p>
+              </div>
+              <div class="rubric-section">
+                <h3>14-Criterion UK Dental Rubric</h3>
+                <ul class="rubric-list tabular">
+                  <li class="rubric-item">
+                    <span><span class="mono">D1</span> First Impression &amp; Warmth</span>
+                    <strong>8 / 10</strong>
+                    <div class="rubric-track"><div class="rubric-fill" style="width:80%"></div></div>
+                  </li>
+                  <li class="rubric-item">
+                    <span><span class="mono">D2</span> Empathy &amp; Reassurance</span>
+                    <strong>9 / 15</strong>
+                    <div class="rubric-track"><div class="rubric-fill warn" style="width:60%"></div></div>
+                  </li>
+                  <li class="rubric-item">
+                    <span><span class="mono">D3</span> Discovery &amp; Motivation</span>
+                    <strong>6 / 15</strong>
+                    <div class="rubric-track"><div class="rubric-fill warn" style="width:40%"></div></div>
+                  </li>
+                  <li class="rubric-item">
+                    <span><span class="mono">D4</span> CMA Value-First Fee Framing</span>
+                    <strong>12 / 25</strong>
+                    <div class="rubric-track"><div class="rubric-fill warn" style="width:48%"></div></div>
+                  </li>
+                  <li class="rubric-item">
+                    <span><span class="mono">D5</span> Booking &amp; Safe-Exit Control</span>
+                    <strong>13 / 25</strong>
+                    <div class="rubric-track"><div class="rubric-fill warn" style="width:52%"></div></div>
+                  </li>
+                  <li class="rubric-item">
+                    <span><span class="mono">D6</span> Lead Capture &amp; Close</span>
+                    <strong>6 / 10</strong>
+                    <div class="rubric-track"><div class="rubric-fill warn" style="width:60%"></div></div>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- LOGS (Master-Detail with Transcript & Brief Diagnostic) -->
+      <section class="view-panel" id="panel-logs">
+        <div class="page-head">
+          <div>
+            <h1>Logs</h1>
+            <p class="sub">Click any audit log to inspect its transcript and brief diagnostic.</p>
+          </div>
+          <span class="pill pill-pass">30-Day Audio Auto-Delete On</span>
+        </div>
+
+        <div class="ledger-grid">
+          <div class="ledger-list">
+            <div class="ledger-head">
+              <span>Mission / Channel</span>
+              <span>Timestamp</span>
+            </div>
+
+            <label class="ledger-row" for="l-1">
+              <div class="row-main">
+                <div class="channel-row">
+                  <span class="channel-icon">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                  </span>
+                  <div>
+                    <div class="row-title">Inbound Call · "Sarah, 34" (Invisalign Price Shopper)</div>
+                    <div class="row-sub">Answered in 3 rings · Safe-Exit executed</div>
+                  </div>
+                </div>
+                <span class="pill pill-warn tabular">54 / 100</span>
+              </div>
+              <div class="row-date tabular">24 Nov · 12:38</div>
+            </label>
+
+            <label class="ledger-row" for="l-2">
+              <div class="row-main">
+                <div class="channel-row">
+                  <span class="channel-icon">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                  </span>
+                  <div>
+                    <div class="row-title">Web Enquiry Form · Dental Implant Consultation</div>
+                    <div class="row-sub">Callback after 4h 12m</div>
+                  </div>
+                </div>
+                <span class="pill pill-warn tabular">4h 12m</span>
+              </div>
+              <div class="row-date tabular">22 Nov · 16:05</div>
+            </label>
+
+            <label class="ledger-row" for="l-3">
+              <div class="row-main">
+                <div class="channel-row">
+                  <span class="channel-icon">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                  </span>
+                  <div>
+                    <div class="row-title">WhatsApp Business · Composite Bonding Query</div>
+                    <div class="row-sub">Sent Sat 11:15 · Replied Mon 09:42</div>
+                  </div>
+                </div>
+                <span class="pill pill-warn tabular">46h 27m</span>
+              </div>
+              <div class="row-date tabular">21 Nov · 11:15</div>
+            </label>
+
+            <label class="ledger-row" for="l-4">
+              <div class="row-main">
+                <div class="channel-row">
+                  <span class="channel-icon">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                  </span>
+                  <div>
+                    <div class="row-title">Calibration Re-Test · Anxious New Patient</div>
+                    <div class="row-sub">Answered in 2 rings · Smooth handoff</div>
+                  </div>
+                </div>
+                <span class="pill pill-pass tabular">86 / 100</span>
+              </div>
+              <div class="row-date tabular">14 Nov · 10:12</div>
+            </label>
+          </div>
+
+          <aside class="inspector" aria-label="Transcript and Diagnostic">
+            <!-- Log 1 -->
+            <div class="inspector-pane" id="insp-l1">
+              <div>
+                <h2>Transcript &amp; Diagnostic</h2>
+                <p class="inspector-meta">24 Nov · 12:38 · Inbound Call ("Sarah, 34")</p>
+              </div>
+              <div class="diagnostic-box">
+                <span class="diagnostic-title">What went wrong</span>
+                Receptionist quoted a bare "From £3,500" figure without asking what Sarah wanted to fix, explaining the £95 scan consultation, or capturing a callback number when she hesitated.
+              </div>
+              <div class="transcript-box">
+                <div class="turn-line">
+                  <span class="turn-speaker">Receptionist · 00:08</span>
+                  <span>"Good afternoon, Durham Dental Studio, how can I help?"</span>
+                </div>
+                <div class="turn-line">
+                  <span class="turn-speaker">Caller (AI) · 00:14</span>
+                  <span>"Hi, I'm just wondering roughly how much Invisalign costs?"</span>
+                </div>
+                <div class="turn-line">
+                  <span class="turn-speaker">Receptionist · 00:21</span>
+                  <span>"It starts from £3,500 depending on your teeth."</span>
+                </div>
+                <div class="turn-line">
+                  <span class="turn-speaker">Caller (AI) · 00:29</span>
+                  <span>"Oh, okay. Let me check my diary with my partner and call back."</span>
+                </div>
+                <div class="turn-line">
+                  <span class="turn-speaker">Receptionist · 00:35</span>
+                  <span>"No problem, bye!"</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Log 2 -->
+            <div class="inspector-pane" id="insp-l2">
+              <div>
+                <h2>Transcript &amp; Diagnostic</h2>
+                <p class="inspector-meta">22 Nov · 16:05 · Web Enquiry Form</p>
+              </div>
+              <div class="diagnostic-box">
+                <span class="diagnostic-title">What went wrong</span>
+                Enquiry sat in the shared inbox for 4 hours 12 minutes before the outbound callback. By the time the desk rang, the caller said they had already booked elsewhere.
+              </div>
+              <div class="transcript-box">
+                <div class="turn-line">
+                  <span class="turn-speaker">Web Form Submitted · 16:05</span>
+                  <span>"Looking for a single lower molar implant consultation next week."</span>
+                </div>
+                <div class="turn-line">
+                  <span class="turn-speaker">Outbound Callback · 20:17</span>
+                  <span>"Hi, calling from Durham Dental Studio about your implant form. Would you still like to book?"</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Log 3 -->
+            <div class="inspector-pane" id="insp-l3">
+              <div>
+                <h2>Transcript &amp; Diagnostic</h2>
+                <p class="inspector-meta">21 Nov · 11:15 · WhatsApp Business</p>
+              </div>
+              <div class="diagnostic-box">
+                <span class="diagnostic-title">What went wrong</span>
+                No automated weekend acknowledgement or Monday morning triage queue, resulting in a 46h 27m gap before the first human reply.
+              </div>
+              <div class="transcript-box">
+                <div class="turn-line">
+                  <span class="turn-speaker">Patient (Sat 11:15)</span>
+                  <span>"Hi! Do you do composite bonding on front teeth and have any Saturday slots?"</span>
+                </div>
+                <div class="turn-line">
+                  <span class="turn-speaker">Clinic Desk (Mon 09:42)</span>
+                  <span>"Morning! Yes we do, let me know if you'd like to pop in."</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Log 4 -->
+            <div class="inspector-pane" id="insp-l4">
+              <div>
+                <h2>Transcript &amp; Diagnostic</h2>
+                <p class="inspector-meta">14 Nov · 10:12 · Calibration Re-Test</p>
+              </div>
+              <div class="diagnostic-box ok">
+                <span class="diagnostic-title">Diagnostic Summary</span>
+                Strong call: answered in 2 rings, validated dental anxiety calmly, explained the 3D scan inclusions, and offered a polite follow-up without pressure.
+              </div>
+              <div class="transcript-box">
+                <div class="turn-line">
+                  <span class="turn-speaker">Caller (AI) · 00:12</span>
+                  <span>"I haven't been to a dentist in six years and I'm quite nervous."</span>
+                </div>
+                <div class="turn-line">
+                  <span class="turn-speaker">Receptionist · 00:18</span>
+                  <span>"You're in safe hands here. We see nervous patients every day and can book a relaxed chat with our TCO first."</span>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- TRACKER (Team readiness) -->
+      <section class="view-panel" id="panel-tracker">
+        <div class="page-head">
+          <div>
+            <h1>Tracker</h1>
+            <p class="sub">Team readiness and current coaching focus areas (Article 22 coaching-only).</p>
+          </div>
+          <a class="pill pill-pass" href="staff-training.html">Open Staff Learning Portal</a>
+        </div>
+
+        <div class="surface-box">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Staff Member &amp; Current Focus Areas</th>
+                <th>Readiness</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <div class="row-main">
+                    <div>
+                      <div class="row-title">Chloe M. · Senior Receptionist</div>
+                      <div class="row-sub">Strength: Handling Price Objections (85%) · Focus: Booking &amp; Soft-Close (40%)</div>
+                    </div>
+                    <span class="pill pill-neutral tabular">71% Overall</span>
+                  </div>
+                </td>
+                <td class="tabular">2 / 4 Passed</td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="row-main">
+                    <div>
+                      <div class="row-title">Hannah R. · New Hire Onboarding</div>
+                      <div class="row-sub">Passed all core skills: Price Objections, Anxious Callers, Booking &amp; Clinical Triage</div>
+                    </div>
+                    <span class="pill pill-pass">Certified 85+</span>
+                  </div>
+                </td>
+                <td class="tabular">4 / 4 Passed</td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="row-main">
+                    <div>
+                      <div class="row-title">Liam T. · Saturday Cover</div>
+                      <div class="row-sub">Passed: Clinical Triage (100%) · Focus: Handling Price Objections &amp; Discovery</div>
+                    </div>
+                    <span class="pill pill-warn">In Progress</span>
+                  </div>
+                </td>
+                <td class="tabular">1 / 4 Passed</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

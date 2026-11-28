@@ -25,6 +25,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <Link href="/" className="hover:text-foreground">Mystery call</Link>
               <Link href="/dashboard" className="hover:text-foreground">Dashboard</Link>
               <Link href="/voice" className="hover:text-foreground">My voice</Link>
+              <a href="/frontdoor/manager-portal.html" className="hover:text-foreground">Manager portal</a>
+              <a href="/frontdoor/staff-training.html" className="hover:text-foreground">Staff training</a>
             </div>
           </nav>
         </header>
