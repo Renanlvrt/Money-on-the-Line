@@ -1,0 +1,203 @@
+"use client";
+import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { ConversationProvider, useConversation } from "@elevenlabs/react";
+import { SCENARIOS, ENVIRONMENTS, type EnvironmentId } from "@/lib/personas";
+import { ROUTES, resolveDevices, setAudioMode, type Route } from "@/lib/client/audio";
+
+type Line = { role: "agent" | "user"; text: string };
+
+interface SessionInfo {
+  signedUrl: string;
+  dynamicVariables: Record<string, string | number>;
+  firstMessage: string;
+  voice?: { key: string; voiceId: string; kind: string };
+  plan: { environment: EnvironmentId; scenario: { label: string; treatment: string }; persona: { name: string; age: number; area: string }; focus: string };
+}
+
+export default function CallConsoleWrapper() {
+  return (
+    <ConversationProvider>
+      <CallConsole />
+    </ConversationProvider>
+  );
+}
+
+function CallConsole() {
+  const router = useRouter();
+  const [phone, setPhone] = useState("");
+  const [route, setRoute] = useState<Route>("cables");
+  const [scenarioId, setScenarioId] = useState("price_invisalign");
+  const [environment, setEnvironment] = useState<EnvironmentId | "">("");
+  const [receptionistId, setReceptionistId] = useState("receptionist:sarah");
+  const [voiceKey, setVoiceKey] = useState("");
+  const [voicesList, setVoicesList] = useState<{ key: string; kind: string }[]>([]);
+  const [lines, setLines] = useState<Line[]>([]);
+  const [info, setInfo] = useState<SessionInfo | null>(null);
+  const [error, setError] = useState("");
+  const [phase, setPhase] = useState<"idle" | "starting" | "live" | "ending">("idle");
+  const idRef = useRef<string>("");
+  const endedRef = useRef(false);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- restore saved number after hydration
+    setPhone(localStorage.getItem("motl_phone") ?? "");
+    fetch("/api/voices").then((r) => r.json()).then((v) => setVoicesList(v.voices ?? [])).catch(() => {});
+  }, []);
+
+  const conversation = useConversation({
+    onConnect: () => setPhase("live"),
+    onMessage: (m) => setLines((ls) => [...ls, { role: (m as { role?: string; source?: string }).role === "agent" || (m as { source?: string }).source === "ai" ? "agent" : "user", text: m.message }]),
+    onDisconnect: () => finish(),
+    onError: (msg) => setError(String(msg)),
+  });
+
+  async function finish() {
+    if (endedRef.current) return;
+    endedRef.current = true;
+    setPhase("ending");
+    if (ROUTES[route].switchDefaults) await setAudioMode("normal");
+    const id = idRef.current;
+    if (id) router.push(`/score/${id}?receptionist=${encodeURIComponent(receptionistId)}`);
+    else setPhase("idle");
+  }
+
+  async function start() {
+    setError("");
+    setLines([]);
+    endedRef.current = false;
+    if (route !== "laptop" && !/^\+?\d[\d\s]{7,}$/.test(phone)) return setError("Enter the receptionist's phone number, e.g. +44 7… (receptionist)");
+    localStorage.setItem("motl_phone", phone);
+    setPhase("starting");
+    try {
+      if (ROUTES[route].switchDefaults) await setAudioMode("call");
+      const dev = await resolveDevices(route);
+      if (dev.missing.length) throw new Error(`Audio device not found: ${dev.missing.join(", ")}`);
+      const res = await fetch("/api/session", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ mode: "mystery", receptionistId, scenarioId, environment: environment || undefined, voiceKey: voiceKey || undefined, phoneMode: route !== "laptop" }),
+      });
+      const s = (await res.json()) as SessionInfo & { error?: string };
+      if (s.error) throw new Error(s.error);
+      setInfo(s);
+      conversation.startSession({
+        signedUrl: s.signedUrl,
+        connectionType: "websocket",
+        dynamicVariables: s.dynamicVariables,
+        overrides: { agent: { firstMessage: s.firstMessage }, tts: s.voice ? { voiceId: s.voice.voiceId } : undefined },
+        inputDeviceId: dev.inputDeviceId,
+        outputDeviceId: dev.outputDeviceId,
+        onConnect: () => {
+          idRef.current = conversation.getId();
+          setPhase("live");
+          // Dial from the founder's mobile through Phone Link once the AI is listening.
+          if (route !== "laptop") window.location.href = `tel:${phone.replace(/\s/g, "")}`;
+        },
+      });
+    } catch (e) {
+      setError((e as Error).message);
+      setPhase("idle");
+      if (ROUTES[route].switchDefaults) await setAudioMode("normal");
+    }
+  }
+
+  function hangUp() {
+    if (!idRef.current) idRef.current = conversation.getId();
+    conversation.endSession();
+    finish();
+  }
+
+  const live = phase === "live" || phase === "starting";
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-[1fr_1.1fr]">
+      <section className="card space-y-5">
+        <div>
+          <p className="text-sm text-money">Authorised mystery-patient call</p>
+          <h1 className="mt-1 text-3xl font-semibold tracking-tight">Test your front desk.</h1>
+          <p className="mt-2 text-muted">A new caller, voice, background and objection every time. Staff know test calls happen this term, never which one.</p>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="sm:col-span-2">
+            <label className="label">Receptionist&apos;s phone number</label>
+            <input className="input font-mono text-lg" placeholder="+44 7… (receptionist)" value={phone} onChange={(e) => setPhone(e.target.value)} disabled={live} />
+          </div>
+          <div>
+            <label className="label">Receptionist</label>
+            <select className="input" value={receptionistId} onChange={(e) => setReceptionistId(e.target.value)} disabled={live}>
+              <option value="receptionist:sarah">Sarah (front desk)</option>
+              <option value="receptionist:jo">Jo (new hire)</option>
+            </select>
+          </div>
+          <div>
+            <label className="label">Scenario</label>
+            <select className="input" value={scenarioId} onChange={(e) => setScenarioId(e.target.value)} disabled={live}>
+              {SCENARIOS.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
+            </select>
+          </div>
+          <div>
+            <label className="label">Background</label>
+            <select className="input" value={environment} onChange={(e) => setEnvironment(e.target.value as EnvironmentId | "")} disabled={live}>
+              <option value="">Random</option>
+              {(Object.keys(ENVIRONMENTS) as EnvironmentId[]).map((k) => <option key={k} value={k}>{ENVIRONMENTS[k].label}</option>)}
+            </select>
+          </div>
+          <div>
+            <label className="label">Caller voice</label>
+            <select className="input" value={voiceKey} onChange={(e) => setVoiceKey(e.target.value)} disabled={live}>
+              <option value="">Random (matches persona)</option>
+              {voicesList.map((v) => <option key={v.key} value={v.key}>{v.key.replace(/_/g, " ")} ({v.kind})</option>)}
+            </select>
+          </div>
+          <div className="sm:col-span-2">
+            <label className="label">Phone line</label>
+            <select className="input" value={route} onChange={(e) => setRoute(e.target.value as Route)} disabled={live}>
+              {(Object.keys(ROUTES) as Route[]).map((r) => <option key={r} value={r}>{ROUTES[r].label}</option>)}
+            </select>
+            <p className="mt-1 text-xs text-muted">{ROUTES[route].hint}</p>
+          </div>
+        </div>
+
+        {error && <p className="rounded-xl border border-bad/40 bg-bad/10 p-3 text-sm text-bad">{error}</p>}
+
+        {!live ? (
+          <button className="btn-money w-full text-lg" onClick={start} disabled={phase === "ending"}>
+            {phase === "ending" ? "Scoring the call…" : "📞  Call the receptionist"}
+          </button>
+        ) : (
+          <button className="btn-bad w-full text-lg" onClick={hangUp}>End call &amp; score</button>
+        )}
+      </section>
+
+      <section className="card flex min-h-[520px] flex-col">
+        <div className="flex items-center gap-4">
+          <div className="relative grid h-14 w-14 place-items-center rounded-full bg-money/15 text-2xl">
+            {live && <span className="ring-pulse absolute inset-0 rounded-full bg-money/40" />}
+            <span className="relative">{conversation.isSpeaking ? "🗣️" : "📱"}</span>
+          </div>
+          <div>
+            <p className="font-semibold">{info ? `${info.plan.persona.name}, ${info.plan.persona.age}, ${info.plan.persona.area}` : "Mystery patient"}</p>
+            <p className="text-sm text-muted">
+              {info ? `${info.plan.scenario.label} · ${ENVIRONMENTS[info.plan.environment].label} · focus: ${info.plan.focus}` : "Waiting to call"}
+            </p>
+          </div>
+          <span className={`ml-auto rounded-full px-3 py-1 text-xs ${live ? "bg-money/15 text-money" : "bg-white/5 text-muted"}`}>
+            {phase === "starting" ? "connecting…" : phase === "live" ? (conversation.isSpeaking ? "caller speaking" : "listening") : phase === "ending" ? "scoring" : "idle"}
+          </span>
+        </div>
+
+        <div className="mt-5 flex-1 space-y-3 overflow-y-auto pr-1">
+          {lines.length === 0 && <p className="text-sm text-muted">The live transcript appears here. In phone mode the caller stays silent until the receptionist answers.</p>}
+          {lines.map((l, i) => (
+            <div key={i} className={`max-w-[85%] rounded-2xl px-4 py-2 text-sm ${l.role === "agent" ? "bg-money/10 text-foreground" : "ml-auto bg-white/5"}`}>
+              <p className="mb-0.5 text-[10px] uppercase tracking-wider text-muted">{l.role === "agent" ? "Mystery patient (AI)" : "Receptionist"}</p>
+              {l.text}
+            </div>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}
