@@ -39,6 +39,12 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
       .map((t) => ({ role: t.role, text: t.message as string, t: t.time_in_call_secs ?? 0 }));
     if (!ready) return Response.json({ status: c.status, ready: false, transcript });
 
+    // A call where the receptionist never really spoke (didn't connect, voicemail, silence) is not scored
+    // and never written into the skill graph.
+    const spoken = transcript.filter((t) => t.role === "user" && t.text.replace(/[^a-z]/gi, "").length >= 3);
+    if (spoken.length < 2)
+      return Response.json({ status: c.status, ready: true, notScored: true, reason: "The receptionist was barely heard (call did not connect or audio was silent). Not scored.", transcript });
+
     const val = (k: string) => results[k]?.value;
     let score: number | undefined;
     let bySkill: Record<SkillId, number> | undefined;

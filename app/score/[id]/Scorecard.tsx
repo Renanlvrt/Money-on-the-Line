@@ -7,6 +7,8 @@ interface Result {
   ready: boolean;
   status: string;
   error?: string;
+  notScored?: boolean;
+  reason?: string;
   score?: number;
   bySkill?: Record<SkillId, number>;
   fields?: Record<string, unknown>;
@@ -41,6 +43,15 @@ export default function Scorecard({ id, receptionist, kind = "mystery" }: { id: 
         <div className="mx-auto mb-4 h-12 w-12 animate-spin rounded-full border-4 border-money/20 border-t-money" />
         <p className="text-lg font-semibold">Scoring the call…</p>
         <p className="mt-1 text-sm text-muted">{r?.error ?? `OpenAI GPT (via ElevenLabs) is grading 8 skills, quotes and a training plan. Status: ${r?.status ?? "fetching"}`}</p>
+      </div>
+    );
+
+  if (r.notScored)
+    return (
+      <div className="card mx-auto max-w-xl text-center">
+        <p className="text-lg font-semibold">Call not scored</p>
+        <p className="mt-2 text-muted">{r.reason}</p>
+        <Link className="btn-money mt-6" href="/">Try again</Link>
       </div>
     );
 

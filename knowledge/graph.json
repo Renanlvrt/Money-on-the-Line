@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-11-28T14:20:54.071Z",
+  "updatedAt": "2026-11-28T15:22:29.121Z",
   "nodes": [
     {
       "id": "practice:durham-smile-studio",
@@ -15,25 +15,25 @@
           "Thu 10:30-11:30"
         ]
       },
-      "createdAt": "2026-10-29T14:20:54.065Z"
+      "createdAt": "2026-10-29T15:22:29.115Z"
     },
     {
       "id": "receptionist:sarah",
       "type": "receptionist",
       "label": "Sarah (front desk)",
       "data": {
-        "startedAt": "2026-07-31T14:20:54.065Z"
+        "startedAt": "2026-07-31T15:22:29.115Z"
       },
-      "createdAt": "2026-10-29T14:20:54.065Z"
+      "createdAt": "2026-10-29T15:22:29.115Z"
     },
     {
       "id": "receptionist:jo",
       "type": "receptionist",
       "label": "Jo (front desk, new hire)",
       "data": {
-        "startedAt": "2026-11-14T14:20:54.065Z"
+        "startedAt": "2026-11-14T15:22:29.115Z"
       },
-      "createdAt": "2026-11-14T14:20:54.065Z"
+      "createdAt": "2026-11-14T15:22:29.115Z"
     },
     {
       "id": "skill:greeting",
@@ -42,7 +42,7 @@
       "data": {
         "max": 10
       },
-      "createdAt": "2026-10-29T14:20:54.065Z"
+      "createdAt": "2026-10-29T15:22:29.115Z"
     },
     {
       "id": "skill:warmth",
@@ -51,7 +51,7 @@
       "data": {
         "max": 10
       },
-      "createdAt": "2026-10-29T14:20:54.065Z"
+      "createdAt": "2026-10-29T15:22:29.115Z"
     },
     {
       "id": "skill:need_discovery",
@@ -60,7 +60,7 @@
       "data": {
         "max": 10
       },
-      "createdAt": "2026-10-29T14:20:54.065Z"
+      "createdAt": "2026-10-29T15:22:29.115Z"
     },
     {
       "id": "skill:capture_details",
@@ -69,7 +69,7 @@
       "data": {
         "max": 15
       },
-      "createdAt": "2026-10-29T14:20:54.065Z"
+      "createdAt": "2026-10-29T15:22:29.115Z"
     },
     {
       "id": "skill:value_not_price",
@@ -78,7 +78,7 @@
       "data": {
         "max": 15
       },
-      "createdAt": "2026-10-29T14:20:54.065Z"
+      "createdAt": "2026-10-29T15:22:29.115Z"
     },
     {
       "id": "skill:objection_handling",
@@ -87,7 +87,7 @@
       "data": {
         "max": 15
       },
-      "createdAt": "2026-10-29T14:20:54.065Z"
+      "createdAt": "2026-10-29T15:22:29.115Z"
     },
     {
       "id": "skill:booking_close",
@@ -96,7 +96,7 @@
       "data": {
         "max": 20
       },
-      "createdAt": "2026-10-29T14:20:54.065Z"
+      "createdAt": "2026-10-29T15:22:29.115Z"
     },
     {
       "id": "skill:next_step",
@@ -105,7 +105,7 @@
       "data": {
         "max": 5
       },
-      "createdAt": "2026-10-29T14:20:54.065Z"
+      "createdAt": "2026-10-29T15:22:29.115Z"
     },
     {
       "id": "call:seed-0",
@@ -115,10 +115,10 @@
         "kind": "mystery",
         "total": 43,
         "summary": "Seeded demo mystery call (fictional).",
-        "at": "2026-11-07T14:20:54.065Z",
+        "at": "2026-11-07T15:22:29.115Z",
         "seeded": true
       },
-      "createdAt": "2026-11-07T14:20:54.065Z"
+      "createdAt": "2026-11-07T15:22:29.115Z"
     },
     {
       "id": "call:seed-1",
@@ -128,10 +128,10 @@
         "kind": "drill",
         "total": 65,
         "summary": "Seeded demo drill call (fictional).",
-        "at": "2026-11-14T14:20:54.065Z",
+        "at": "2026-11-14T15:22:29.115Z",
         "seeded": true
       },
-      "createdAt": "2026-11-14T14:20:54.065Z"
+      "createdAt": "2026-11-14T15:22:29.115Z"
     },
     {
       "id": "call:seed-2",
@@ -141,10 +141,10 @@
         "kind": "retest",
         "total": 65,
         "summary": "Seeded demo retest call (fictional).",
-        "at": "2026-11-21T14:20:54.065Z",
+        "at": "2026-11-21T15:22:29.115Z",
         "seeded": true
       },
-      "createdAt": "2026-11-21T14:20:54.065Z"
+      "createdAt": "2026-11-21T15:22:29.115Z"
     },
     {
       "id": "call:seed-3",
@@ -154,10 +154,10 @@
         "kind": "mystery",
         "total": 29,
         "summary": "Seeded demo mystery call (fictional).",
-        "at": "2026-11-22T14:20:54.065Z",
+        "at": "2026-11-22T15:22:29.115Z",
         "seeded": true
       },
-      "createdAt": "2026-11-22T14:20:54.065Z"
+      "createdAt": "2026-11-22T15:22:29.115Z"
     }
   ],
   "edges": [
