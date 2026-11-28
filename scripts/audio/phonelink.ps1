@@ -66,7 +66,7 @@ if ($Action -eq "dialphone") {
   Start-Sleep -Milliseconds 1200
   if (-not (Press-When '^(Call|Dial|Place call|Start call)( .*)?$' 12)) { exit 2 }
   # If Phone Link put the call audio on the PC, move it back to the phone (the iPhone is on speaker next to the laptop).
-  if (-not (Press-When 'Transfer.*phone|Switch.*phone|Use (mobile|phone)' 8)) { [Console]::WriteLine("audio already on the phone") }
+  if (-not (Press-When 'Transfer.*phone|Switch.*phone|Use (mobile|phone)|Move.*phone' $TimeoutSec)) { [Console]::WriteLine("audio already on the phone") }
   exit 0
 }
 if ($Action -eq "transfer") { if (Press-When 'Transfer.*PC|Switch.*PC|Use PC' $TimeoutSec) { exit 0 } else { exit 3 } }
