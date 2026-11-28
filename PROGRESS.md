@@ -1,6 +1,6 @@
 # PROGRESS (short-lived handoff; overwrite freely)
 
-_Updated 2026-11-28 after latency diagnosis and WebRTC implementation._
+_Updated 2026-11-28 after user clarified the free-route requirement._
 
 ## Green
 - Repo cloned, Next.js 16 scaffolded, deps: `@elevenlabs/react`, `@elevenlabs/elevenlabs-js`, `tsx`, `dotenv`.
@@ -13,10 +13,10 @@ _Updated 2026-11-28 after latency diagnosis and WebRTC implementation._
 - Several main-page AI sessions completed with transcription and scorecards; the friend clearly heard the AI. The user reported 3–4 seconds of perceived delay and jerky playback.
 - ElevenLabs server turn metrics on a tuned comparison call were 1.91 seconds for the first response and about 0.85 seconds for the next two. The remaining perceived delay likely lies in the browser/Windows/Phone Link audio path, but this is not yet isolated.
 - Browser session now tries WebRTC and shows the active transport; WebSocket remains a connection fallback. The WebRTC audio quality comparison is pending.
-- GreatUniHack reference uses direct Twilio → ElevenLabs call audio. Twilio confirmed this account has no rented number and no verified caller IDs. A verified personal number can serve as outbound caller ID, but trial calls also need the friend's destination number verified.
+- GreatUniHack reference uses direct Twilio → ElevenLabs call audio. The user confirmed that this Twilio account blocks at caller ID verification without payment, so it is out of scope for the free demo.
 
 ## Red / not started
-- Direct Twilio call route is pending SMS verification of both the owner's caller ID and friend's destination number. The Twilio account is active trial and has no verified caller IDs. The existing ElevenLabs phone-number import script requires a rented number and is not suitable for the personal caller-ID route.
+- Direct Twilio route is blocked by the user's no-payment requirement. Do not ask for caller ID verification again.
 - Live WebRTC test is pending. Phone Link still needs manual Call and Transfer to PC steps.
 
 ## Next command

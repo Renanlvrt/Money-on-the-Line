@@ -8,6 +8,7 @@
 - [x] S5 ElevenLabs config-as-code: rubric, personas, prompts, setup script, 5 agents, KB
 - [ ] S6 Voices: record 2 clones (consent), design 4, remix 2 -> re-push agents
 - [ ] S7 Twilio trial + verified number + import (`--only=phone`)
+  - Blocked for this demo: user's account requires payment at caller ID verification; use the free Phone Link route.
 
 ## Build (demo path first)
 - [ ] B1 `app/api/call/route.ts` outbound call (planCall + voice by gender + AMD)
