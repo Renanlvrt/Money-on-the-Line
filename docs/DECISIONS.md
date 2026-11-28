@@ -31,3 +31,6 @@ The first working calls had server time to first agent audio of roughly 1.2–2.
 
 ## D14 2026-11-28 - Free demo route
 The user confirmed that their Twilio trial blocks at verified caller ID and requires payment in their account. Do not ask them to verify numbers or pursue a Twilio path for this demo. Keep the live demo on the free Phone Link and virtual-cable route, and measure whether WebRTC improves audible latency before making further changes. The user's requirement remains a responsive, smooth conversation; server time-to-first-audio alone is insufficient evidence.
+
+## D15 2026-11-28 - Revert WebRTC after live regression
+The user reported that neither side could hear audio on the first WebRTC comparison call. Revert to the previously audible WebSocket transport and remove the extra WebRTC token request. Confirm both directions again before pursuing further latency changes. Do not use the WebRTC path for the demo without an isolated audio fix and a successful live retest.

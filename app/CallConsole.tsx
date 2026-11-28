@@ -10,7 +10,6 @@ type Line = { role: "agent" | "user"; text: string };
 
 interface SessionInfo {
   signedUrl: string;
-  conversationToken?: string;
   dynamicVariables: Record<string, string | number>;
   firstMessage: string;
   voice?: { key: string; voiceId: string; kind: string };
@@ -36,14 +35,13 @@ function CallConsole() {
   const [info, setInfo] = useState<SessionInfo | null>(null);
   const [error, setError] = useState("");
   const [phase, setPhase] = useState<"idle" | "starting" | "ringing" | "live" | "ending">("idle");
-  const [transport, setTransport] = useState<"WebRTC" | "WebSocket fallback" | "">("");
+  const [transport, setTransport] = useState<"WebSocket" | "">("");
   const [level, setLevel] = useState(0);
   const watchRef = useRef<AnswerWatch | null>(null);
   const connectPhoneRef = useRef<(() => Promise<void>) | null>(null);
   const agentSpokeRef = useRef(false);
   const idRef = useRef<string>("");
   const endedRef = useRef(false);
-  const connectingRef = useRef(false);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- restore saved number after hydration
@@ -59,8 +57,8 @@ function CallConsole() {
       if ((m as { role?: string }).role === "agent") agentSpokeRef.current = true;
       setLines((ls) => [...ls, { role: (m as { role?: string; source?: string }).role === "agent" || (m as { source?: string }).source === "ai" ? "agent" : "user", text: m.message }]);
     },
-    onDisconnect: () => { if (!connectingRef.current) void finish(); },
-    onError: (msg) => { if (!connectingRef.current) setError(String(msg)); },
+    onDisconnect: () => void finish(),
+    onError: (msg) => setError(String(msg)),
   });
 
   async function randomise() {
@@ -116,50 +114,21 @@ function CallConsole() {
           inputDeviceId: dev.inputDeviceId,
           outputDeviceId: dev.outputDeviceId,
         };
-        // The React hook returns void. Wait for its callbacks, otherwise an async
-        // WebRTC failure is mistaken for a successful connection.
-        const connect = (type: "webrtc" | "websocket") => new Promise<void>((resolve, reject) => {
-          let connected = false;
-          connectingRef.current = true;
-          conversation.startSession({
-            ...options,
-            ...(type === "webrtc"
-              ? { conversationToken: s.conversationToken!, connectionType: "webrtc" as const }
-              : { signedUrl: s.signedUrl, connectionType: "websocket" as const }),
-            onConnect: () => {
-              connectingRef.current = false;
-              if (endedRef.current) {
-                conversation.endSession();
-                reject(new Error("Call ended while connecting"));
-                return;
-              }
-              connected = true;
-              idRef.current = conversation.getId();
-              setTransport(type === "webrtc" ? "WebRTC" : "WebSocket fallback");
-              setPhase("live");
-              if (phoneMode)
-                setTimeout(() => {
-                  if (!agentSpokeRef.current && !endedRef.current) conversation.sendUserMessage("Hello?");
-                }, 4000);
-              resolve();
-            },
-            onError: (message) => {
-              if (connected) setError(String(message));
-              else reject(new Error(String(message)));
-            },
-          });
+        conversation.startSession({
+          ...options,
+          signedUrl: s.signedUrl,
+          connectionType: "websocket",
+          onConnect: () => {
+            if (endedRef.current) { conversation.endSession(); return; }
+            idRef.current = conversation.getId();
+            setTransport("WebSocket");
+            setPhase("live");
+            if (phoneMode)
+              setTimeout(() => {
+                if (!agentSpokeRef.current && !endedRef.current) conversation.sendUserMessage("Hello?");
+              }, 4000);
+          },
         });
-        if (s.conversationToken) {
-          try {
-            await connect("webrtc");
-            return;
-          } catch {
-            if (endedRef.current) return;
-            setError("WebRTC could not connect; trying WebSocket audio.");
-          }
-        }
-        await connect("websocket");
-        setError("");
       };
       if (!phoneMode) { await begin(); return; }
 
@@ -173,7 +142,6 @@ function CallConsole() {
             await begin();
             connectPhoneRef.current = null;
           } catch (e) {
-            connectingRef.current = false;
             setError((e as Error).message);
             setPhase("ringing");
           }
@@ -195,7 +163,6 @@ function CallConsole() {
       if (r === "cancelled") return;
       await begin();
     } catch (e) {
-      connectingRef.current = false;
       setError((e as Error).message);
       setPhase("idle");
       if (ROUTES[route].switchDefaults) await setAudioMode("normal").catch(() => {});
