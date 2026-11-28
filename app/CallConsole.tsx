@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { ConversationProvider, useConversation } from "@elevenlabs/react";
 import { SCENARIOS, ENVIRONMENTS, PERSONA_SEEDS, DEMO_CALLER, type EnvironmentId, type CallerChoice } from "@/lib/personas";
 import { ROUTES, resolveDevices, setAudioMode, type Route } from "@/lib/client/audio";
-import { watchForAnswer, phoneLink, type AnswerWatch } from "@/lib/client/answer";
+import { watchForAnswer, phoneLink, phoneLinkResult, type AnswerWatch } from "@/lib/client/answer";
 
 type Line = { role: "agent" | "user"; text: string };
 
@@ -12,6 +12,7 @@ interface SessionInfo {
   signedUrl: string;
   dynamicVariables: Record<string, string | number>;
   firstMessage: string;
+  tts?: { modelId: string; stability: number; similarityBoost: number };
   voice?: { key: string; voiceId: string; kind: string };
   plan: { environment: EnvironmentId; scenario: { label: string; treatment: string }; persona: { name: string; age: number; area: string }; focus: string };
 }
@@ -38,8 +39,6 @@ function CallConsole() {
   const [transport, setTransport] = useState<"WebSocket" | "">("");
   const [level, setLevel] = useState(0);
   const watchRef = useRef<AnswerWatch | null>(null);
-  const connectPhoneRef = useRef<(() => Promise<void>) | null>(null);
-  const agentSpokeRef = useRef(false);
   const idRef = useRef<string>("");
   const endedRef = useRef(false);
 
@@ -54,11 +53,16 @@ function CallConsole() {
   const conversation = useConversation({
     onConnect: () => setPhase("live"),
     onMessage: (m) => {
-      if ((m as { role?: string }).role === "agent") agentSpokeRef.current = true;
       setLines((ls) => [...ls, { role: (m as { role?: string; source?: string }).role === "agent" || (m as { source?: string }).source === "ai" ? "agent" : "user", text: m.message }]);
     },
-    onDisconnect: () => void finish(),
-    onError: (msg) => setError(String(msg)),
+    onDisconnect: () => {
+      if (!idRef.current) { setPhase(route === "cables" ? "ringing" : "idle"); return; }
+      void finish();
+    },
+    onError: (msg) => {
+      setError(String(msg));
+      if (!idRef.current) setPhase(route === "cables" ? "ringing" : "idle");
+    },
   });
 
   async function randomise() {
@@ -76,7 +80,6 @@ function CallConsole() {
     endedRef.current = true;
     setPhase("ending");
     watchRef.current?.stop();
-    connectPhoneRef.current = null;
     if (route !== "laptop") await phoneLink("hangup");
     if (ROUTES[route].switchDefaults) await setAudioMode("normal").catch((e) => setError((e as Error).message));
     const id = idRef.current;
@@ -89,6 +92,7 @@ function CallConsole() {
     setLines([]);
     setTransport("");
     endedRef.current = false;
+    idRef.current = "";
     if (route !== "laptop" && !/^\+?\d[\d\s]{7,}$/.test(phone)) return setError("Enter the receptionist's phone number, e.g. +44 7… (receptionist)");
     localStorage.setItem("motl_phone", phone);
     setPhase("starting");
@@ -101,7 +105,7 @@ function CallConsole() {
       const res = await fetch("/api/session", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ mode: "mystery", receptionistId, ...caller, phoneMode: route !== "laptop" }),
+        body: JSON.stringify({ mode: "mystery", receptionistId, ...caller, phoneMode: route === "hfp" }),
       });
       const s = (await res.json()) as SessionInfo & { error?: string };
       if (s.error) throw new Error(s.error);
@@ -110,7 +114,7 @@ function CallConsole() {
       const begin = async () => {
         const options = {
           dynamicVariables: s.dynamicVariables,
-          overrides: { agent: { firstMessage: s.firstMessage }, tts: s.voice ? { voiceId: s.voice.voiceId } : undefined },
+          overrides: { agent: { firstMessage: s.firstMessage }, tts: s.voice ? { voiceId: s.voice.voiceId, ...(s.tts ?? {}) } : undefined },
           inputDeviceId: dev.inputDeviceId,
           outputDeviceId: dev.outputDeviceId,
         };
@@ -123,38 +127,24 @@ function CallConsole() {
             idRef.current = conversation.getId();
             setTransport("WebSocket");
             setPhase("live");
-            if (phoneMode)
-              setTimeout(() => {
-                if (!agentSpokeRef.current && !endedRef.current) conversation.sendUserMessage("Hello?");
-              }, 4000);
           },
         });
       };
       if (!phoneMode) { await begin(); return; }
 
-      agentSpokeRef.current = false;
       if (route === "cables") {
-        connectPhoneRef.current = async () => {
-          setError("");
-          setPhase("starting");
-          try {
-            await setAudioMode("call");
-            await begin();
-            connectPhoneRef.current = null;
-          } catch (e) {
-            setError((e as Error).message);
-            setPhase("ringing");
-          }
-        };
+        setPhase("ringing");
+        const dial = await phoneLinkResult("dial", phone);
+        if (!dial.ok) throw new Error(`Phone Link could not automatically dial and transfer: ${dial.error || dial.output || "check that your phone is paired"}`);
+        if (endedRef.current) return;
+        await setAudioMode("call");
+        await begin();
+        return;
       }
-      window.location.href = `tel:${phone.replace(/\s/g, "")}`;
-      if (route !== "cables") {
-        phoneLink("dial").then((ok) => {
-          if (!ok && !endedRef.current) setError("Press Call and Transfer to PC in Phone Link manually.");
-        });
-      }
+      phoneLink("dial", phone).then((ok) => {
+        if (!ok && !endedRef.current) setError("Phone Link could not automatically dial and transfer this call.");
+      });
       setPhase("ringing");
-      if (route === "cables") return;
       const w = watchForAnswer(dev.inputDeviceId, setLevel, 70000);
       watchRef.current = w;
       const r = await w.promise;
@@ -178,10 +168,6 @@ function CallConsole() {
       /* session not started yet */
     }
     finish();
-  }
-
-  function connectPhone() {
-    void connectPhoneRef.current?.();
   }
 
   const live = phase === "live" || phase === "starting" || phase === "ringing";
@@ -245,13 +231,6 @@ function CallConsole() {
 
         {error && <p className="rounded-xl border border-bad/40 bg-bad/10 p-3 text-sm text-bad">{error}</p>}
 
-        {route === "cables" && phase === "ringing" && (
-          <div className="rounded-2xl border border-money/40 bg-money/5 p-4 text-sm">
-            <p>Press <strong>Call</strong> in Phone Link, answer, then select <strong>Transfer to PC</strong>. Once the laptop can hear the receptionist, connect the AI.</p>
-            <button className="btn-money mt-3 w-full" onClick={connectPhone}>PC call is working — connect AI</button>
-          </div>
-        )}
-
         {!live ? (
           <button className="btn-money w-full text-lg" onClick={start} disabled={phase === "ending"}>
             {phase === "ending" ? "Scoring the call…" : "📞  Call the receptionist"}
@@ -282,7 +261,7 @@ function CallConsole() {
         <div className="mt-5 flex-1 space-y-3 overflow-y-auto pr-1">
           {phase === "ringing" && (
             <div className="rounded-2xl border border-line p-4">
-              <p className="text-sm">📞 Ringing from your mobile… transfer the call to PC, then connect the AI.</p>
+              <p className="text-sm">📞 Calling from your mobile… Phone Link is transferring the audio to the PC, then the AI connects automatically.</p>
               <div className="mt-3 h-2 rounded-full bg-white/5"><div className="h-2 rounded-full bg-money transition-all" style={{ width: `${Math.round(level * 100)}%` }} /></div>
               <p className="mt-1 text-[10px] uppercase tracking-wider text-muted">line audio</p>
             </div>

@@ -148,7 +148,7 @@ function callerDataCollection() {
 const OVERRIDES = {
   conversation_config_override: {
     agent: { first_message: true, language: false, prompt: { prompt: false, llm: false } },
-    tts: { voice_id: true },
+    tts: { voice_id: true, model_id: true, stability: true, similarity_boost: true },
     conversation: { max_duration_seconds: true },
   },
 };

@@ -83,7 +83,7 @@ export const PERSONA_SEEDS: PersonaSeed[] = [
   {
     name: "Alex", age: 24, area: "Durham city", gender: "male", voiceKey: "clone_founder",
     situation: "final-year student who works shifts in a coffee shop on Saddler Street; wants straighter teeth before graduation photos in the summer; paid monthly and careful with money",
-    speakingStyle: "plain, polite and straightforward; calm, not jokey; no British slang or banter; a little hesitant about the price; short, simple sentences",
+    speakingStyle: "plain, polite and straightforward; calm, not jokey; no British slang or banter; a little hesitant about the price; short, simple sentences. You have a very slight French accent: start every reply with the tag [slight French accent]",
   },
   {
     name: "Gemma", age: 34, area: "Chester-le-Street", gender: "female", voiceKey: "lib_gemma_northern",
