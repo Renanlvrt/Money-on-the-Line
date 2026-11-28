@@ -46,3 +46,6 @@ The user prioritizes under-one-second audible latency and explicitly accepts a b
 
 ## D19 2026-11-28 - Twilio trial can dial but cannot stream
 The dashboard test reached the verified demo phone with Twilio's speech recognition template. Read-only checks against that same account returned no provisioned phone number or verified outbound caller ID, and the ElevenLabs workspace has no imported phone number. Twilio's Voice trial documentation lists Stream among blocked TwiML verbs. The native outbound integration is available in the app once an outbound phone number ID is configured. The browser conversation remains the free low-latency route.
+
+## D20 2026-11-28 - Speakerphone stays the demo route; call sound must stay on the iPhone
+The user rejected the virtual-cable route again (3-4 s per answer). The fast free route is the iPhone on speaker next to the laptop. Logs at 18:04-18:05 showed it fails only when Phone Link plays the call on the PC: the laptop's echo cancellation then removes both the receptionist's hello (quiet 100 ms blips, Alex never starts) and Alex's voice from the line. dialphone now presses a "transfer to phone" button for 6 s and logs every Phone Link button it sees, so the real button name can be read after the next live call. Never default to the cable route.
