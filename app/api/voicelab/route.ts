@@ -4,7 +4,7 @@
 // POST multipart audio        -> new clone (key in ?key=, default clone_founder_v2)
 // PUT  {use: key}             -> make that voice the demo caller voice
 import { isLocalRequest } from "@/lib/server/el";
-import { createClone, preview, readState, setDemoVoice } from "@/lib/server/voicelab";
+import { createClone, preview, readState, setDemoVoice, type VariantId } from "@/lib/server/voicelab";
 
 export async function GET(req: Request) {
   if (!isLocalRequest(req)) return new Response(null, { status: 403 });
@@ -13,7 +13,7 @@ export async function GET(req: Request) {
   if (key) {
     const v = s.voices[key];
     if (!v) return new Response("unknown voice", { status: 404 });
-    const res = await preview(v.voiceId);
+    const res = await preview(v.voiceId, (new URL(req.url).searchParams.get("variant") ?? "closer") as VariantId);
     return new Response(res.body, { headers: { "Content-Type": "audio/mpeg" } });
   }
   const demoId = s.voices.clone_founder?.voiceId;

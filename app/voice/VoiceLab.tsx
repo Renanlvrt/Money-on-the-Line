@@ -121,7 +121,14 @@ export default function VoiceLab() {
         {clones.map((c) => (
           <div key={c.key} className="flex flex-wrap items-center gap-3 rounded-xl bg-white/5 p-3">
             <span className="w-56 font-mono text-sm">{c.key}{c.isDemo ? " ★ demo" : ""}</span>
-            <audio controls preload="none" src={`/api/voicelab?preview=${c.key}`} className="flex-1" />
+            <div className="grid flex-1 gap-2 sm:grid-cols-3">
+              {[["calls_now", "Like calls now"], ["closer", "Closer to my voice"], ["closest", "Closest (steadier)"]].map(([v, l]) => (
+                <div key={v}>
+                  <p className="text-[11px] uppercase tracking-wider text-muted">{l}</p>
+                  <audio controls preload="none" src={`/api/voicelab?preview=${c.key}&variant=${v}`} className="w-full" />
+                </div>
+              ))}
+            </div>
             {!c.isDemo && <button className="btn-ghost px-3 py-2 text-sm" onClick={() => use(c.key)}>Use for demo</button>}
           </div>
         ))}

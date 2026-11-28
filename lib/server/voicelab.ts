@@ -18,7 +18,15 @@ async function writeState(s: State) {
 }
 
 export const PREVIEW_TEXT =
-  "Oh hi, yeah, um, I was just wondering about Invisalign? Like, roughly how much it is, and whether you do the payment plan thing? Sorry, I'm just ringing round a few places.";
+  "Hi, yes, I was wondering about Invisalign. Could you tell me roughly how much it costs, and whether you offer a payment plan? I'm just ringing a few places to compare.";
+
+/** Listening variants: what calls use now vs. held closer to the recorded voice (less drift to a generic accent). */
+export const VARIANTS = {
+  calls_now: { label: "Like calls now", model: "eleven_v4_turbo", settings: { stability: 0.5, similarity_boost: 0.7 } },
+  closer: { label: "Closer to my voice", model: "eleven_v4_turbo", settings: { stability: 0.6, similarity_boost: 0.95, style: 0 } },
+  closest: { label: "Closest (steadier)", model: "eleven_v4_turbo", settings: { stability: 0.75, similarity_boost: 1, style: 0 } },
+} as const;
+export type VariantId = keyof typeof VARIANTS;
 
 /** Saves the recording (gitignored folder) and creates a new Instant Voice Clone with background-noise removal. */
 export async function createClone(audio: Blob, key: string): Promise<string> {
@@ -49,12 +57,13 @@ export async function setDemoVoice(key: string) {
   await writeState(s);
 }
 
-export async function preview(voiceId: string, text = PREVIEW_TEXT, settings?: { stability?: number; similarity_boost?: number; style?: number; speed?: number }) {
-  for (const model of ["eleven_v3", "eleven_multilingual_v2"]) {
+export async function preview(voiceId: string, variant: VariantId = "closer", text = PREVIEW_TEXT) {
+  const v = VARIANTS[variant] ?? VARIANTS.closer;
+  for (const model of [v.model, "eleven_multilingual_v2"]) {
     const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voiceId}?output_format=mp3_44100_128`, {
       method: "POST",
       headers: { "xi-api-key": elKey(), "Content-Type": "application/json" },
-      body: JSON.stringify({ text, model_id: model, voice_settings: settings }),
+      body: JSON.stringify({ text, model_id: model, voice_settings: v.settings }),
     });
     if (res.ok) return res;
   }
