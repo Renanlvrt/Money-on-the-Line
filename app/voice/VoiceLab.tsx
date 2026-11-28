@@ -1,13 +1,21 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 
-const PROMPTS = [
-  "Ring a mate: tell them about your week, what annoyed you, what was good. Laugh if something is funny.",
-  "Pretend you're calling a gym: ask how much it is, if there's a student deal, hesitate, ask again.",
-  "Describe your favourite food place in Durham to someone who's never been. Ramble a bit.",
-  "Pretend you're calling a dentist: 'um, hi, yeah, I was wondering…' ask about prices, say it sounds expensive.",
-  "Tell a short story about something that went wrong recently. Use 'like', 'erm', 'honestly', whatever you'd normally say.",
-  "Explain to a friend how to get to your house, change your mind halfway, correct yourself.",
+const SCRIPT = [
+  "Hiya, oh, sorry, is that the dental practice? Yeah, brilliant. Um, I'm just ringing round a few places, really, because I've been thinking about getting my teeth straightened for, honestly, ages now.",
+  "So my friend had Invisalign last year and she was saying it was, like, the best thing she ever did. But then she also said it was really expensive, so… yeah. How much is it, roughly? Like a ballpark?",
+  "Right. Okay. Three and a half thousand. Wow. Hmm. That's… that's quite a lot, isn't it? Is there, like, a payment plan or something? Because I definitely can't do that all in one go.",
+  "Oh, monthly? Okay, that's actually not too bad. How many months would that be over? Twelve? Twenty-four? Sorry, I'm asking loads of questions.",
+  "And do I need to come in first, like for a consultation thing? Is that free, or do you charge for that? Because the other place I rang said it was ninety-five pounds just to look at my teeth, which, I mean, come on.",
+  "Ha, no, fair enough. Okay. Um, what days are you open? I work most weekdays, so Saturday would be ideal, or maybe late on a Thursday? Wait, actually, no, Thursdays I've got football. Saturday. Saturday's better.",
+  "Can I just ask, how long does the whole thing take? Like start to finish? Because I've got a wedding in about a year, my sister's, and I'd really like them done by then. That's the main reason, to be honest.",
+  "Oh really? Nine months? Oh, that's fine then. That's actually perfect. Brilliant.",
+  "And does it hurt? Sorry, I know that's a silly question. I'm just a bit of a wimp with dentists. Last time I had a filling I was, like, gripping the chair the whole time. Ha. Yeah.",
+  "Okay, hmm, let me think. I'll need to check with my partner first, because, you know, it's a big spend. Can I ring you back, maybe tomorrow? What's the best time to catch someone?",
+  "Lovely, thank you so much. You've been really helpful, honestly. Sorry, what was your name again? Sarah? Thanks, Sarah. Okay, bye, bye, bye.",
+  "Right, now a few different moods. Happy: oh my God, that's amazing news, I'm so pleased for you! Annoyed: no, sorry, that's not what I asked, I said Tuesday, not Thursday. Unsure: erm, I don't know, maybe? I'd have to think about it. Tired: oh, it's been a long day, I'm shattered.",
+  "And numbers, the way I'd say them on the phone: oh-seven-seven-hundred, nine-hundred, one-two-three. Two thousand four hundred pounds. Fifteen percent. The twenty-eighth of November. Half past three.",
+  "Last bit, just chatting. So yeah, I'm in Durham, I'm a student, I mostly spend my time building stuff on my laptop, drinking way too much coffee, and walking along the river when it's not raining, which, let's be honest, is basically never. Anyway, that's me.",
 ];
 
 type Clone = { key: string; isDemo: boolean };
@@ -78,9 +86,13 @@ export default function VoiceLab() {
           The clone copies how you sound in the recording. Talk casually, like on the phone to a friend, for <b>2 to 3 minutes</b> in a quiet room.
           Don&apos;t read. Hesitations, &quot;um&quot;, laughs and corrections are good: the caller will copy them.
         </p>
-        <ul className="list-disc space-y-1 pl-5 text-sm">
-          {PROMPTS.map((p) => <li key={p}>{p}</li>)}
-        </ul>
+        <div className="rounded-xl border border-money/30 bg-money/5 p-4">
+          <p className="label text-money">Script to read (about 3 minutes): say it like you&apos;re really on the phone</p>
+          <ol className="mt-2 list-decimal space-y-3 pl-5 text-[15px] leading-relaxed">
+            {SCRIPT.map((line) => <li key={line}>{line}</li>)}
+          </ol>
+          <p className="mt-3 text-xs text-muted">Tips: change words if they feel unnatural, pause between paragraphs, laugh where it&apos;s funny, keep the same distance from the laptop.</p>
+        </div>
       </div>
 
       <div className="card space-y-4">
