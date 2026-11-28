@@ -192,7 +192,7 @@ function Sim() {
   const time = now ? now.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) : "";
   const date = now ? now.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }) : "";
   const mmss = `${String(Math.floor(secs / 60)).padStart(2, "0")}:${String(secs % 60).padStart(2, "0")}`;
-  const report = convId ? `/score/${convId}?receptionist=${encodeURIComponent(RECEPTIONIST)}` : "";
+  const report = convId ? `/report/${convId}?receptionist=${encodeURIComponent(RECEPTIONIST)}` : "";
 
   return (
     <div className="fd">

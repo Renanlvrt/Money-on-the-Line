@@ -6,7 +6,7 @@ const nextConfig: NextConfig = {
   distDir: process.env.NEXT_DIST_DIR || ".next",
   // On the simulator server, "/" opens the simulator.
   async rewrites() {
-    return process.env.SIM_HOME ? { beforeFiles: [{ source: "/", destination: "/sim" }], afterFiles: [], fallback: [] } : [];
+    return process.env.SIM_HOME ? { beforeFiles: [{ source: "/", destination: "/sim" }, { source: "/score/:id", destination: "/report/:id", missing: [{ type: "query", key: "kind", value: "drill" }] }], afterFiles: [], fallback: [] } : [];
   },
   cacheComponents: true,
   partialPrefetching: true,
