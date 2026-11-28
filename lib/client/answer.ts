@@ -3,17 +3,26 @@
 // Ignores the UK ringback tone (400/450 Hz bursts) by requiring energy in the speech band above 700 Hz.
 
 export interface AnswerWatch {
-  promise: Promise<"voice" | "timeout">;
+  promise: Promise<"voice" | "timeout" | "cancelled">;
   stop: () => void;
 }
 
 export function watchForAnswer(deviceId: string | undefined, onLevel: (lvl: number) => void, timeoutMs = 60000): AnswerWatch {
   let stopped = false;
   let cleanup = () => {};
-  const promise = new Promise<"voice" | "timeout">(async (resolve) => {
+  let settle: (result: "voice" | "timeout" | "cancelled") => void = () => {};
+  const promise = new Promise<"voice" | "timeout" | "cancelled">((resolve, reject) => {
+    settle = (result) => {
+      if (stopped) return;
+      stopped = true;
+      cleanup();
+      resolve(result);
+    };
+    void (async () => {
     const stream = await navigator.mediaDevices.getUserMedia({
       audio: { deviceId: deviceId ? { exact: deviceId } : undefined, echoCancellation: false, noiseSuppression: false, autoGainControl: false },
     });
+    if (stopped) { stream.getTracks().forEach((t) => t.stop()); return; }
     const ctx = new AudioContext();
     const src = ctx.createMediaStreamSource(stream);
     const an = ctx.createAnalyser();
@@ -38,27 +47,19 @@ export function watchForAnswer(deviceId: string | undefined, onLevel: (lvl: numb
       const isVoice = speech > Math.max(floor + 14, -75) && speech > tone - 12;
       onLevel(Math.max(0, Math.min(1, (speech + 90) / 60)));
       voiced = isVoice ? voiced + 1 : Math.max(0, voiced - 1);
-      if (voiced >= 4) finish("voice"); // ~200 ms of speech
-      else if (Date.now() - started > timeoutMs) finish("timeout");
+      if (voiced >= 4) settle("voice"); // ~200 ms of speech
+      else if (Date.now() - started > timeoutMs) settle("timeout");
     }, 50);
     cleanup = () => {
       clearInterval(timer);
       stream.getTracks().forEach((t) => t.stop());
       ctx.close().catch(() => {});
     };
-    function finish(r: "voice" | "timeout") {
-      if (stopped) return;
-      stopped = true;
-      cleanup();
-      resolve(r);
-    }
+    })().catch((error) => { if (!stopped) reject(error); });
   });
   return {
     promise,
-    stop: () => {
-      stopped = true;
-      cleanup();
-    },
+    stop: () => settle("cancelled"),
   };
 }
 

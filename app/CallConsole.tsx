@@ -37,6 +37,7 @@ function CallConsole() {
   const [phase, setPhase] = useState<"idle" | "starting" | "ringing" | "live" | "ending">("idle");
   const [level, setLevel] = useState(0);
   const watchRef = useRef<AnswerWatch | null>(null);
+  const connectPhoneRef = useRef<(() => Promise<void>) | null>(null);
   const agentSpokeRef = useRef(false);
   const idRef = useRef<string>("");
   const endedRef = useRef(false);
@@ -74,8 +75,9 @@ function CallConsole() {
     endedRef.current = true;
     setPhase("ending");
     watchRef.current?.stop();
+    connectPhoneRef.current = null;
     if (route !== "laptop") await phoneLink("hangup");
-    if (ROUTES[route].switchDefaults) await setAudioMode("normal");
+    if (ROUTES[route].switchDefaults) await setAudioMode("normal").catch((e) => setError((e as Error).message));
     const id = idRef.current;
     if (id) router.push(`/score/${id}?receptionist=${encodeURIComponent(receptionistId)}`);
     else setPhase("idle");
@@ -89,7 +91,9 @@ function CallConsole() {
     localStorage.setItem("motl_phone", phone);
     setPhase("starting");
     try {
-      if (ROUTES[route].switchDefaults) await setAudioMode("call");
+      // Phone Link establishes a usable PC call with the laptop devices first.
+      // After transfer, switch its active audio session to the virtual cables.
+      if (ROUTES[route].switchDefaults) await setAudioMode("normal");
       const dev = await resolveDevices(route);
       if (dev.missing.length) throw new Error(`Audio device not found: ${dev.missing.join(", ")}`);
       const res = await fetch("/api/session", {
@@ -119,26 +123,42 @@ function CallConsole() {
               }, 4000);
           },
         });
-      if (!phoneMode) return begin();
+      if (!phoneMode) { await begin(); return; }
 
-      // One click: dial from the founder's mobile via Phone Link, press Call + Transfer to PC automatically,
-      // then wait until the receptionist picks up and starts talking before the AI joins the line.
       agentSpokeRef.current = false;
+      if (route === "cables") {
+        connectPhoneRef.current = async () => {
+          setError("");
+          setPhase("starting");
+          try {
+            await setAudioMode("call");
+            await begin();
+            connectPhoneRef.current = null;
+          } catch (e) {
+            setError((e as Error).message);
+            setPhase("ringing");
+          }
+        };
+      }
       window.location.href = `tel:${phone.replace(/\s/g, "")}`;
-      phoneLink("dial").then((ok) => {
-        if (!ok && !endedRef.current) setError("Could not press Call / Transfer to PC in Phone Link. Press them by hand, the AI still joins when they answer.");
-      });
+      if (route !== "cables") {
+        phoneLink("dial").then((ok) => {
+          if (!ok && !endedRef.current) setError("Press Call and Transfer to PC in Phone Link manually.");
+        });
+      }
       setPhase("ringing");
+      if (route === "cables") return;
       const w = watchForAnswer(dev.inputDeviceId, setLevel, 70000);
       watchRef.current = w;
       const r = await w.promise;
       if (endedRef.current) return;
       if (r === "timeout") throw new Error("No answer within 70 s.");
-      begin();
+      if (r === "cancelled") return;
+      await begin();
     } catch (e) {
       setError((e as Error).message);
       setPhase("idle");
-      if (ROUTES[route].switchDefaults) await setAudioMode("normal");
+      if (ROUTES[route].switchDefaults) await setAudioMode("normal").catch(() => {});
     }
   }
 
@@ -151,6 +171,10 @@ function CallConsole() {
       /* session not started yet */
     }
     finish();
+  }
+
+  function connectPhone() {
+    void connectPhoneRef.current?.();
   }
 
   const live = phase === "live" || phase === "starting" || phase === "ringing";
@@ -214,12 +238,19 @@ function CallConsole() {
 
         {error && <p className="rounded-xl border border-bad/40 bg-bad/10 p-3 text-sm text-bad">{error}</p>}
 
+        {route === "cables" && phase === "ringing" && (
+          <div className="rounded-2xl border border-money/40 bg-money/5 p-4 text-sm">
+            <p>Press <strong>Call</strong> in Phone Link, answer, then select <strong>Transfer to PC</strong>. Once the laptop can hear the receptionist, connect the AI.</p>
+            <button className="btn-money mt-3 w-full" onClick={connectPhone}>PC call is working — connect AI</button>
+          </div>
+        )}
+
         {!live ? (
           <button className="btn-money w-full text-lg" onClick={start} disabled={phase === "ending"}>
             {phase === "ending" ? "Scoring the call…" : "📞  Call the receptionist"}
           </button>
         ) : (
-          <button className="btn-bad w-full text-lg" onClick={hangUp}>End call &amp; score</button>
+          <button className="btn-bad w-full text-lg" onClick={hangUp}>End AI &amp; score</button>
         )}
       </section>
 
@@ -243,7 +274,7 @@ function CallConsole() {
         <div className="mt-5 flex-1 space-y-3 overflow-y-auto pr-1">
           {phase === "ringing" && (
             <div className="rounded-2xl border border-line p-4">
-              <p className="text-sm">📞 Ringing from your mobile… the caller joins as soon as the receptionist speaks.</p>
+              <p className="text-sm">📞 Ringing from your mobile… transfer the call to PC, then connect the AI.</p>
               <div className="mt-3 h-2 rounded-full bg-white/5"><div className="h-2 rounded-full bg-money transition-all" style={{ width: `${Math.round(level * 100)}%` }} /></div>
               <p className="mt-1 text-[10px] uppercase tracking-wider text-muted">line audio</p>
             </div>
