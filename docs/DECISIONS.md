@@ -1,0 +1,24 @@
+# Decisions (append-only; supersede, never rewrite)
+
+## D1 2026-11-28 - Product and niche
+Private/mixed dental practices in Durham/NE first; private schools, aesthetics, vets, estate agents on the scale slide. Security/vishing dropped (user).
+## D2 2026-11-28 - Consent model
+Signed agreement with the practice; the manager tells staff "test calls happen this term"; never which call. No cold calling (user + teammate summary).
+## D3 2026-11-28 - Pricing
+£495 onboarding, then Full £149/mo or Maintenance £39/mo with an upsell when the score drops. Hybrid of the teammate's (upfront + £100/£20) and the first draft (£249/£79) (user).
+## D4 2026-11-28 - Stack
+Next.js 16 (App Router, TS, Tailwind) on Vercel; no database; ElevenLabs conversations are the source of truth for calls; skill graph in `knowledge/graph.json` (user).
+## D5 2026-11-28 - OpenAI only via ElevenLabs
+No OpenAI key of our own (none found in the user's other projects; user chose this). Agents use `gpt-6-luna`; analysis uses `gpt-5.4-mini` because `gpt-6.1-sol` was rejected for analysis (HTTP 422). Verified via `/v1/convai/llm/list`.
+## D6 2026-11-28 - One caller agent per background environment
+`background_sound` cannot be overridden per conversation (docs + API schema), so street/office/cafe/home are 4 agents. Presets available: office1/2, restaurant, city, typing, elevator1-4. Custom beds are not supported.
+## D7 2026-11-28 - TTS model
+`eleven_v4_turbo` with `expressive_mode: true` (current default, "most expressive real-time model" per the official skill reference); stability 0.35 for variation.
+## D8 2026-11-28 - Honesty guardrail (assistant decision, user to confirm)
+The user wants the caller to be undetectable. The caller is designed to sound fully human, but it never claims to be human or denies being an AI; if seriously asked, it discloses that it is an authorised training call and ends politely. Reason: denying being an AI when directly asked is deceptive toward a person who did not individually consent to that call; mystery-shopper disguise is kept for everything else. Tracked by the `stayed_undetected` criterion.
+## D9 2026-11-28 - Telephony
+Twilio free trial with the teammate's verified number (trial plays a short notice and needs a key press). Browser signed-URL session as fallback (user: no paid account).
+## D10 2026-11-28 - Knowledge graph format
+Pattern reused from an earlier private project: JSON data first, generated markdown view, append-only dated evidence, re-read on every use. Mastery = EMA (alpha 0.5) of per-skill % scores. Local filesystem while demoing from the laptop.
+## D11 2026-11-28 - Analysis descriptions
+Data-collection descriptions do not use `{{dynamic_variables}}` (unverified that analysis interpolates them); personal context is merged by the app from the graph instead.

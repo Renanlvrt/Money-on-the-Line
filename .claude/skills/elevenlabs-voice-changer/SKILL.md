@@ -1,0 +1,6 @@
+---
+name: elevenlabs-voice-changer
+description: Transform the voice in an audio recording into a different target voice while preserving emotion, timing, and delivery using the ElevenLabs Voice Changer (speech-to-speech) API. Use when converting one voice to another, changing the speaker/narrator of an existing recording, dubbing a voice-over in a different voice, creating character voices from a scratch performance, anonymizing a speaker, or any "voice conversion / voice transfer / speech-to-speech" task. Make sure to use this skill whenever the user mentions voice changing, voice conversion, speech-to-speech, swapping a voice in audio, re-voicing a clip, or applying a different voice to an existing recording — even if they don't explicitly say "voice changer". Do not use this skill to create or clone a new voice from a voice sample — that is voice cloning (IVC/PVC), a separate feature; this skill only converts an existing recording into an existing voice_id.
+---
+
+Read and follow `.agents/skills/elevenlabs-voice-changer/SKILL.md` in this repository (official ElevenLabs skill, MIT). Project-specific config lives in `scripts/setup-elevenlabs.ts`; change agents there, not in the dashboard.

@@ -1,0 +1,18 @@
+{
+  "_comment": "Voice roster recipe. scripts/setup-elevenlabs.ts creates every voice here and records its voice_id in elevenlabs/state.json. Clones need explicit consent from the person whose voice it is and a recording at recordings/<key>.mp3 (gitignored).",
+  "clones": [
+    { "key": "clone_founder", "file": "recordings/clone_founder.mp3", "gender": "male", "description": "Team member 1 (consented). Casual phone-style recording." },
+    { "key": "clone_teammate", "file": "recordings/clone_teammate.mp3", "gender": "female", "description": "Team member 2 (consented). Casual phone-style recording. Set gender correctly before running." }
+  ],
+  "designed": [
+    { "key": "designed_teesside_woman_60s", "gender": "female", "description": "A warm woman in her early sixties from Teesside in the North East of England, natural regional accent, slightly slow and careful, talking casually on a mobile phone, a little hesitant, very realistic everyday voice." },
+    { "key": "designed_geordie_dad_40s", "gender": "male", "description": "A busy man in his early forties from Newcastle with a natural Geordie accent, a bit gravelly, speaking quickly and casually on a mobile phone, slightly impatient, very realistic everyday voice." },
+    { "key": "designed_durham_student_20s", "gender": "female", "description": "A young woman around twenty two from County Durham, soft North East accent, casual and a bit unsure, uses fillers like um and like, speaking on a mobile phone, very realistic everyday voice." },
+    { "key": "designed_yorkshire_man_50s", "gender": "male", "description": "A man in his fifties from Yorkshire, friendly but direct, mild regional accent, relaxed pace, speaking on a mobile phone from his van, very realistic everyday voice." }
+  ],
+  "remixes": [
+    { "key": "remix_founder_older", "from": "clone_founder", "gender": "male", "description": "Same speaker but sounding about twenty years older, a little huskier, more relaxed pace." },
+    { "key": "remix_teammate_northern", "from": "clone_teammate", "gender": "female", "description": "Same speaker with a soft North East of England accent, slightly faster and more casual." }
+  ],
+  "preview_text": "Oh hi, yeah, um, I was just wondering about Invisalign? Like, roughly how much it is, and whether you do the payment plan thing? Sorry, I'm just ringing round a few places."
+}

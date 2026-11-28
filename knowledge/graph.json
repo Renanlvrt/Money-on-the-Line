@@ -1,0 +1,653 @@
+{
+  "version": 1,
+  "updatedAt": "2026-11-28T14:20:54.071Z",
+  "nodes": [
+    {
+      "id": "practice:durham-smile-studio",
+      "type": "practice",
+      "label": "Durham Smile Studio (fictional demo practice)",
+      "data": {
+        "city": "Durham",
+        "plan": "onboarding",
+        "monthlyPrivateEnquiries": 60,
+        "quietTimes": [
+          "Tue 14:00-15:30",
+          "Thu 10:30-11:30"
+        ]
+      },
+      "createdAt": "2026-10-29T14:20:54.065Z"
+    },
+    {
+      "id": "receptionist:sarah",
+      "type": "receptionist",
+      "label": "Sarah (front desk)",
+      "data": {
+        "startedAt": "2026-07-31T14:20:54.065Z"
+      },
+      "createdAt": "2026-10-29T14:20:54.065Z"
+    },
+    {
+      "id": "receptionist:jo",
+      "type": "receptionist",
+      "label": "Jo (front desk, new hire)",
+      "data": {
+        "startedAt": "2026-11-14T14:20:54.065Z"
+      },
+      "createdAt": "2026-11-14T14:20:54.065Z"
+    },
+    {
+      "id": "skill:greeting",
+      "type": "skill",
+      "label": "Greeting",
+      "data": {
+        "max": 10
+      },
+      "createdAt": "2026-10-29T14:20:54.065Z"
+    },
+    {
+      "id": "skill:warmth",
+      "type": "skill",
+      "label": "Warmth & tone",
+      "data": {
+        "max": 10
+      },
+      "createdAt": "2026-10-29T14:20:54.065Z"
+    },
+    {
+      "id": "skill:need_discovery",
+      "type": "skill",
+      "label": "Need discovery",
+      "data": {
+        "max": 10
+      },
+      "createdAt": "2026-10-29T14:20:54.065Z"
+    },
+    {
+      "id": "skill:capture_details",
+      "type": "skill",
+      "label": "Captured name & number",
+      "data": {
+        "max": 15
+      },
+      "createdAt": "2026-10-29T14:20:54.065Z"
+    },
+    {
+      "id": "skill:value_not_price",
+      "type": "skill",
+      "label": "Value before price",
+      "data": {
+        "max": 15
+      },
+      "createdAt": "2026-10-29T14:20:54.065Z"
+    },
+    {
+      "id": "skill:objection_handling",
+      "type": "skill",
+      "label": "Objection handling",
+      "data": {
+        "max": 15
+      },
+      "createdAt": "2026-10-29T14:20:54.065Z"
+    },
+    {
+      "id": "skill:booking_close",
+      "type": "skill",
+      "label": "Asked for the booking",
+      "data": {
+        "max": 20
+      },
+      "createdAt": "2026-10-29T14:20:54.065Z"
+    },
+    {
+      "id": "skill:next_step",
+      "type": "skill",
+      "label": "Clear next step",
+      "data": {
+        "max": 5
+      },
+      "createdAt": "2026-10-29T14:20:54.065Z"
+    },
+    {
+      "id": "call:seed-0",
+      "type": "call",
+      "label": "mystery 2026-11-07 (43/100)",
+      "data": {
+        "kind": "mystery",
+        "total": 43,
+        "summary": "Seeded demo mystery call (fictional).",
+        "at": "2026-11-07T14:20:54.065Z",
+        "seeded": true
+      },
+      "createdAt": "2026-11-07T14:20:54.065Z"
+    },
+    {
+      "id": "call:seed-1",
+      "type": "call",
+      "label": "drill 2026-11-14 (65/100)",
+      "data": {
+        "kind": "drill",
+        "total": 65,
+        "summary": "Seeded demo drill call (fictional).",
+        "at": "2026-11-14T14:20:54.065Z",
+        "seeded": true
+      },
+      "createdAt": "2026-11-14T14:20:54.065Z"
+    },
+    {
+      "id": "call:seed-2",
+      "type": "call",
+      "label": "retest 2026-11-21 (65/100)",
+      "data": {
+        "kind": "retest",
+        "total": 65,
+        "summary": "Seeded demo retest call (fictional).",
+        "at": "2026-11-21T14:20:54.065Z",
+        "seeded": true
+      },
+      "createdAt": "2026-11-21T14:20:54.065Z"
+    },
+    {
+      "id": "call:seed-3",
+      "type": "call",
+      "label": "mystery 2026-11-22 (29/100)",
+      "data": {
+        "kind": "mystery",
+        "total": 29,
+        "summary": "Seeded demo mystery call (fictional).",
+        "at": "2026-11-22T14:20:54.065Z",
+        "seeded": true
+      },
+      "createdAt": "2026-11-22T14:20:54.065Z"
+    }
+  ],
+  "edges": [
+    {
+      "from": "receptionist:sarah",
+      "to": "practice:durham-smile-studio",
+      "type": "WORKS_AT"
+    },
+    {
+      "from": "receptionist:jo",
+      "to": "practice:durham-smile-studio",
+      "type": "WORKS_AT"
+    },
+    {
+      "from": "call:seed-0",
+      "to": "receptionist:sarah",
+      "type": "ABOUT"
+    },
+    {
+      "from": "call:seed-0",
+      "to": "skill:greeting",
+      "type": "SCORED",
+      "data": {
+        "score": 80,
+        "points": 8
+      }
+    },
+    {
+      "from": "receptionist:sarah",
+      "to": "skill:greeting",
+      "type": "HAS_SKILL",
+      "data": {
+        "mastery": 88,
+        "trend": 3,
+        "n": 3
+      }
+    },
+    {
+      "from": "call:seed-0",
+      "to": "skill:warmth",
+      "type": "SCORED",
+      "data": {
+        "score": 70,
+        "points": 7
+      }
+    },
+    {
+      "from": "receptionist:sarah",
+      "to": "skill:warmth",
+      "type": "HAS_SKILL",
+      "data": {
+        "mastery": 78,
+        "trend": 3,
+        "n": 3
+      }
+    },
+    {
+      "from": "call:seed-0",
+      "to": "skill:need_discovery",
+      "type": "SCORED",
+      "data": {
+        "score": 40,
+        "points": 4
+      }
+    },
+    {
+      "from": "receptionist:sarah",
+      "to": "skill:need_discovery",
+      "type": "HAS_SKILL",
+      "data": {
+        "mastery": 55,
+        "trend": 5,
+        "n": 3
+      }
+    },
+    {
+      "from": "call:seed-0",
+      "to": "skill:capture_details",
+      "type": "SCORED",
+      "data": {
+        "score": 20,
+        "points": 3
+      }
+    },
+    {
+      "from": "receptionist:sarah",
+      "to": "skill:capture_details",
+      "type": "HAS_SKILL",
+      "data": {
+        "mastery": 54,
+        "trend": 14,
+        "n": 3
+      }
+    },
+    {
+      "from": "call:seed-0",
+      "to": "skill:value_not_price",
+      "type": "SCORED",
+      "data": {
+        "score": 33,
+        "points": 5
+      }
+    },
+    {
+      "from": "receptionist:sarah",
+      "to": "skill:value_not_price",
+      "type": "HAS_SKILL",
+      "data": {
+        "mastery": 57,
+        "trend": 10,
+        "n": 3
+      }
+    },
+    {
+      "from": "call:seed-0",
+      "to": "skill:objection_handling",
+      "type": "SCORED",
+      "data": {
+        "score": 40,
+        "points": 6
+      }
+    },
+    {
+      "from": "receptionist:sarah",
+      "to": "skill:objection_handling",
+      "type": "HAS_SKILL",
+      "data": {
+        "mastery": 55,
+        "trend": 5,
+        "n": 3
+      }
+    },
+    {
+      "from": "call:seed-0",
+      "to": "skill:booking_close",
+      "type": "SCORED",
+      "data": {
+        "score": 40,
+        "points": 8
+      }
+    },
+    {
+      "from": "receptionist:sarah",
+      "to": "skill:booking_close",
+      "type": "HAS_SKILL",
+      "data": {
+        "mastery": 50,
+        "trend": 0,
+        "n": 3
+      }
+    },
+    {
+      "from": "call:seed-0",
+      "to": "skill:next_step",
+      "type": "SCORED",
+      "data": {
+        "score": 40,
+        "points": 2
+      }
+    },
+    {
+      "from": "receptionist:sarah",
+      "to": "skill:next_step",
+      "type": "HAS_SKILL",
+      "data": {
+        "mastery": 55,
+        "trend": 5,
+        "n": 3
+      }
+    },
+    {
+      "from": "call:seed-1",
+      "to": "receptionist:sarah",
+      "type": "ABOUT"
+    },
+    {
+      "from": "call:seed-1",
+      "to": "skill:greeting",
+      "type": "SCORED",
+      "data": {
+        "score": 90,
+        "points": 9
+      }
+    },
+    {
+      "from": "call:seed-1",
+      "to": "skill:warmth",
+      "type": "SCORED",
+      "data": {
+        "score": 80,
+        "points": 8
+      }
+    },
+    {
+      "from": "call:seed-1",
+      "to": "skill:need_discovery",
+      "type": "SCORED",
+      "data": {
+        "score": 60,
+        "points": 6
+      }
+    },
+    {
+      "from": "call:seed-1",
+      "to": "skill:capture_details",
+      "type": "SCORED",
+      "data": {
+        "score": 60,
+        "points": 9
+      }
+    },
+    {
+      "from": "call:seed-1",
+      "to": "skill:value_not_price",
+      "type": "SCORED",
+      "data": {
+        "score": 60,
+        "points": 9
+      }
+    },
+    {
+      "from": "call:seed-1",
+      "to": "skill:objection_handling",
+      "type": "SCORED",
+      "data": {
+        "score": 60,
+        "points": 9
+      }
+    },
+    {
+      "from": "call:seed-1",
+      "to": "skill:booking_close",
+      "type": "SCORED",
+      "data": {
+        "score": 60,
+        "points": 12
+      }
+    },
+    {
+      "from": "call:seed-1",
+      "to": "skill:next_step",
+      "type": "SCORED",
+      "data": {
+        "score": 60,
+        "points": 3
+      }
+    },
+    {
+      "from": "call:seed-2",
+      "to": "receptionist:sarah",
+      "type": "ABOUT"
+    },
+    {
+      "from": "call:seed-2",
+      "to": "skill:greeting",
+      "type": "SCORED",
+      "data": {
+        "score": 90,
+        "points": 9
+      }
+    },
+    {
+      "from": "call:seed-2",
+      "to": "skill:warmth",
+      "type": "SCORED",
+      "data": {
+        "score": 80,
+        "points": 8
+      }
+    },
+    {
+      "from": "call:seed-2",
+      "to": "skill:need_discovery",
+      "type": "SCORED",
+      "data": {
+        "score": 60,
+        "points": 6
+      }
+    },
+    {
+      "from": "call:seed-2",
+      "to": "skill:capture_details",
+      "type": "SCORED",
+      "data": {
+        "score": 67,
+        "points": 10
+      }
+    },
+    {
+      "from": "call:seed-2",
+      "to": "skill:value_not_price",
+      "type": "SCORED",
+      "data": {
+        "score": 67,
+        "points": 10
+      }
+    },
+    {
+      "from": "call:seed-2",
+      "to": "skill:objection_handling",
+      "type": "SCORED",
+      "data": {
+        "score": 60,
+        "points": 9
+      }
+    },
+    {
+      "from": "call:seed-2",
+      "to": "skill:booking_close",
+      "type": "SCORED",
+      "data": {
+        "score": 50,
+        "points": 10
+      }
+    },
+    {
+      "from": "call:seed-2",
+      "to": "skill:next_step",
+      "type": "SCORED",
+      "data": {
+        "score": 60,
+        "points": 3
+      }
+    },
+    {
+      "from": "skill:booking_close",
+      "to": "receptionist:sarah",
+      "type": "NEXT_FOCUS"
+    },
+    {
+      "from": "call:seed-3",
+      "to": "receptionist:jo",
+      "type": "ABOUT"
+    },
+    {
+      "from": "call:seed-3",
+      "to": "skill:greeting",
+      "type": "SCORED",
+      "data": {
+        "score": 60,
+        "points": 6
+      }
+    },
+    {
+      "from": "receptionist:jo",
+      "to": "skill:greeting",
+      "type": "HAS_SKILL",
+      "data": {
+        "mastery": 60,
+        "trend": 0,
+        "n": 1
+      }
+    },
+    {
+      "from": "call:seed-3",
+      "to": "skill:warmth",
+      "type": "SCORED",
+      "data": {
+        "score": 80,
+        "points": 8
+      }
+    },
+    {
+      "from": "receptionist:jo",
+      "to": "skill:warmth",
+      "type": "HAS_SKILL",
+      "data": {
+        "mastery": 80,
+        "trend": 0,
+        "n": 1
+      }
+    },
+    {
+      "from": "call:seed-3",
+      "to": "skill:need_discovery",
+      "type": "SCORED",
+      "data": {
+        "score": 30,
+        "points": 3
+      }
+    },
+    {
+      "from": "receptionist:jo",
+      "to": "skill:need_discovery",
+      "type": "HAS_SKILL",
+      "data": {
+        "mastery": 30,
+        "trend": 0,
+        "n": 1
+      }
+    },
+    {
+      "from": "call:seed-3",
+      "to": "skill:capture_details",
+      "type": "SCORED",
+      "data": {
+        "score": 0,
+        "points": 0
+      }
+    },
+    {
+      "from": "receptionist:jo",
+      "to": "skill:capture_details",
+      "type": "HAS_SKILL",
+      "data": {
+        "mastery": 0,
+        "trend": 0,
+        "n": 1
+      }
+    },
+    {
+      "from": "call:seed-3",
+      "to": "skill:value_not_price",
+      "type": "SCORED",
+      "data": {
+        "score": 20,
+        "points": 3
+      }
+    },
+    {
+      "from": "receptionist:jo",
+      "to": "skill:value_not_price",
+      "type": "HAS_SKILL",
+      "data": {
+        "mastery": 20,
+        "trend": 0,
+        "n": 1
+      }
+    },
+    {
+      "from": "call:seed-3",
+      "to": "skill:objection_handling",
+      "type": "SCORED",
+      "data": {
+        "score": 27,
+        "points": 4
+      }
+    },
+    {
+      "from": "receptionist:jo",
+      "to": "skill:objection_handling",
+      "type": "HAS_SKILL",
+      "data": {
+        "mastery": 27,
+        "trend": 0,
+        "n": 1
+      }
+    },
+    {
+      "from": "call:seed-3",
+      "to": "skill:booking_close",
+      "type": "SCORED",
+      "data": {
+        "score": 20,
+        "points": 4
+      }
+    },
+    {
+      "from": "receptionist:jo",
+      "to": "skill:booking_close",
+      "type": "HAS_SKILL",
+      "data": {
+        "mastery": 20,
+        "trend": 0,
+        "n": 1
+      }
+    },
+    {
+      "from": "call:seed-3",
+      "to": "skill:next_step",
+      "type": "SCORED",
+      "data": {
+        "score": 20,
+        "points": 1
+      }
+    },
+    {
+      "from": "receptionist:jo",
+      "to": "skill:next_step",
+      "type": "HAS_SKILL",
+      "data": {
+        "mastery": 20,
+        "trend": 0,
+        "n": 1
+      }
+    },
+    {
+      "from": "skill:capture_details",
+      "to": "receptionist:jo",
+      "type": "NEXT_FOCUS"
+    }
+  ]
+}
