@@ -15,8 +15,8 @@ export const ROUTES: Record<Route, { label: string; hint: string; inMatch?: RegE
     switchDefaults: false,
   },
   cables: {
-    label: "My phone line (Phone Link + virtual cables)",
-    hint: "Recommended. The receptionist's phone rings from your mobile number.",
+    label: "My phone line (Phone Link + virtual cables) — recommended",
+    hint: "Click Call once. Your mobile rings the receptionist; Alex hears and talks straight down the line (no echo). Alex waits for their hello.",
     inMatch: /^CABLE Output/i,
     outMatch: /Hi-Fi Cable Input/i,
     switchDefaults: true,

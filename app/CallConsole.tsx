@@ -30,7 +30,7 @@ export default function CallConsoleWrapper({ twilioConfigured }: { twilioConfigu
 function CallConsole({ twilioConfigured }: { twilioConfigured: boolean }) {
   const router = useRouter();
   const [phone, setPhone] = useState("");
-  const [route, setRoute] = useState<PhoneRoute>(twilioConfigured ? "twilio" : "speaker");
+  const [route, setRoute] = useState<PhoneRoute>(twilioConfigured ? "twilio" : "cables");
   const [caller, setCaller] = useState<CallerChoice>(DEMO_CALLER);
   const [shuffling, setShuffling] = useState(false);
   const [receptionistId, setReceptionistId] = useState("receptionist:sarah");
@@ -168,7 +168,7 @@ function CallConsole({ twilioConfigured }: { twilioConfigured: boolean }) {
       const res = await fetch("/api/session", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ mode: "mystery", receptionistId, ...caller, phoneMode: route === "hfp" }),
+        body: JSON.stringify({ mode: "mystery", receptionistId, ...caller, phoneMode: route === "hfp" || route === "cables" }),
       });
       const s = (await res.json()) as SessionInfo & { error?: string };
       if (s.error) throw new Error(s.error);
@@ -216,6 +216,7 @@ function CallConsole({ twilioConfigured }: { twilioConfigured: boolean }) {
         if (!dial.ok) throw new Error(`Phone Link could not automatically dial and transfer: ${dial.error || dial.output || "check that your phone is paired"}`);
         if (endedRef.current) return;
         await setAudioMode("call");
+        // Alex has no first line in phone mode: ElevenLabs waits for the receptionist's hello, then replies.
         await begin();
         return;
       }

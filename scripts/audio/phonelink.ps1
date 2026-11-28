@@ -74,7 +74,9 @@ if ($Action -eq "dial") {
   Start-Process -FilePath "tel:$Phone"
   Start-Sleep -Milliseconds 1200
   if (-not (Press-DialledCall $Phone 12)) { exit 2 }
-  if (Press-When 'Transfer.*PC|Switch.*PC|Use PC' $TimeoutSec) { exit 0 } else { exit 3 }
+  # Call audio must be on the PC (virtual cables). If no "Transfer to PC" button shows, it is already there.
+  if (-not (Press-When 'Transfer.*PC|Switch.*PC|Use PC' 5)) { [Console]::WriteLine("audio already on the PC") }
+  exit 0
 }
 if ($Action -eq "dialphone") {
   if ($Phone -notmatch '^\+?\d{8,15}$') { throw "A valid phone number is required" }
