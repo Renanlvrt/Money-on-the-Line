@@ -42,7 +42,7 @@ export async function POST(req: Request) {
       const id = agentId("drill");
       return Response.json({
         signedUrl: await signedUrl(id),
-        conversationToken: await conversationToken(id),
+        conversationToken: await conversationToken(id).catch(() => undefined),
         voice,
         plan,
         dynamicVariables: {
@@ -61,7 +61,7 @@ export async function POST(req: Request) {
     const id = agentId(`caller_${plan.environment}`);
     return Response.json({
       signedUrl: await signedUrl(id),
-      conversationToken: await conversationToken(id),
+      conversationToken: await conversationToken(id).catch(() => undefined),
       voice,
       plan,
       dynamicVariables: plan.dynamicVariables,

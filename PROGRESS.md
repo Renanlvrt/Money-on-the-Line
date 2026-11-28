@@ -1,6 +1,6 @@
 # PROGRESS (short-lived handoff; overwrite freely)
 
-_Updated 2026-11-28 ~16:11 during live Phone Link test._
+_Updated 2026-11-28 after latency diagnosis and WebRTC implementation._
 
 ## Green
 - Repo cloned, Next.js 16 scaffolded, deps: `@elevenlabs/react`, `@elevenlabs/elevenlabs-js`, `tsx`, `dotenv`.
@@ -10,13 +10,14 @@ _Updated 2026-11-28 ~16:11 during live Phone Link test._
 - Docs + skills in place.
 - Phone Link PC call works with normal laptop mic/speakers. Live cable test confirmed receptionist audio on CABLE Output and test voice on Hi-Fi Cable Input; friend confirmed hearing it.
 - Main call screen now establishes PC audio in normal mode, then offers a button to switch to cables and join the AI. `npm run typecheck` and `npm run lint` pass.
-- One main-page AI session completed: 47 seconds, 4 receptionist turns, 4 AI turns, 16 analysis fields, scorecard 3/100, and a `call:<conversation_id>` node written to the graph. User confirmation of audibility is pending.
+- Several main-page AI sessions completed with transcription and scorecards; the friend clearly heard the AI. The user reported 3–4 seconds of perceived delay and jerky playback.
+- ElevenLabs server turn metrics on a tuned comparison call were 1.91 seconds for the first response and about 0.85 seconds for the next two. The remaining perceived delay likely lies in the browser/Windows/Phone Link audio path, but this is not yet isolated.
+- Browser session now tries WebRTC and shows the active transport; WebSocket remains a connection fallback. The WebRTC audio quality comparison is pending.
+- GreatUniHack reference uses direct Twilio → ElevenLabs call audio. Twilio confirmed this account has no rented number and no verified caller IDs. A verified personal number can serve as outbound caller ID, but trial calls also need the friend's destination number verified.
 
 ## Red / not started
-- No voices yet: agents use the default ElevenLabs voice. Need `recordings/clone_founder.mp3`, `recordings/clone_teammate.mp3` (consented), then `npm run el:setup -- --only=voices` and `--only=agents`.
-- Twilio trial not set up: fill TWILIO_* + DEMO_TARGET_NUMBER, then `npm run el:setup -- --only=phone`.
-- Main UI and API routes exist; the live Phone Link AI path still needs end-to-end verification.
-- Phone Link dial/transfer automation did not confirm, so press Call and Transfer to PC manually. The live session completed, but audibility and scorecard appearance on the friend's and user's screens await user confirmation.
+- Direct Twilio call route is pending SMS verification of both the owner's caller ID and friend's destination number. The Twilio account is active trial and has no verified caller IDs. The existing ElevenLabs phone-number import script requires a rented number and is not suitable for the personal caller-ID route.
+- Live WebRTC test is pending. Phone Link still needs manual Call and Transfer to PC steps.
 
 ## Next command
-With `npm run dev` at http://localhost:3000, end the audio test call, then use the main page: Call the receptionist → Phone Link Call + Transfer to PC → PC call is working — connect AI. Check transcript and scorecard.
+With `npm run dev` at http://localhost:3000, use the main page: Call the receptionist → Phone Link Call + Transfer to PC → PC call is working — connect AI. Confirm the displayed audio transport and compare audible delay/jerkiness with the prior call.
