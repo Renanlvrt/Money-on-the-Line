@@ -66,6 +66,7 @@ export interface PersonaSeed {
 }
 
 export const PERSONA_SEEDS: PersonaSeed[] = [
+  { name: "Alex", age: 24, area: "Durham city", situation: "works in a coffee shop in town, wants straighter teeth before graduating", speakingStyle: "relaxed, friendly, a bit hesitant about money", gender: "male" },
   { name: "Gemma", age: 34, area: "Chester-le-Street", situation: "mum of two, works part-time in a nursery", speakingStyle: "friendly, chatty, a bit rushed", gender: "female" },
   { name: "Dave", age: 52, area: "Stockton", situation: "self-employed electrician", speakingStyle: "direct, practical, slightly sceptical", gender: "male" },
   { name: "Priya", age: 27, area: "Durham city", situation: "junior accountant, wedding next summer", speakingStyle: "polite, organised, asks precise questions", gender: "female" },
@@ -101,11 +102,12 @@ export function planCall(opts: {
   scenarioId?: string;
   environment?: EnvironmentId;
   focus?: string;
+  personaName?: string;
   rng?: () => number;
 }): CallPlan {
   const rng = opts.rng ?? Math.random;
   const scenario = SCENARIOS.find((s) => s.id === opts.scenarioId) ?? pick(SCENARIOS, rng);
-  const persona = pick(PERSONA_SEEDS, rng);
+  const persona = PERSONA_SEEDS.find((p) => p.name === opts.personaName) ?? pick(PERSONA_SEEDS, rng);
   const environment = opts.environment ?? pick(Object.keys(ENVIRONMENTS) as EnvironmentId[], rng);
   const focus = opts.focus ?? "asking for the booking";
   return {
@@ -127,3 +129,17 @@ export function planCall(opts: {
     },
   };
 }
+
+/** The fixed caller used on stage (founder's own consented voice clone). "Randomise" swaps it. */
+export interface CallerChoice {
+  personaName: string;
+  voiceKey: string;
+  scenarioId: string;
+  environment: EnvironmentId;
+}
+export const DEMO_CALLER: CallerChoice = {
+  personaName: "Alex",
+  voiceKey: "clone_founder",
+  scenarioId: "price_invisalign",
+  environment: "street",
+};

@@ -11,6 +11,7 @@ interface Body {
   scenarioId?: string;
   environment?: EnvironmentId;
   voiceKey?: string;
+  personaName?: string;
   /** phone mode: the receptionist speaks first, so the caller waits silently */
   phoneMode?: boolean;
 }
@@ -27,6 +28,7 @@ export async function POST(req: Request) {
       scenarioId: body.scenarioId || undefined,
       environment: body.environment || undefined,
       focus: ctx.focus,
+      personaName: body.personaName || undefined,
     });
     const voice = pickVoice(plan.persona.gender, body.voiceKey || undefined);
 
