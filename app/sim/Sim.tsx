@@ -22,9 +22,11 @@ const RECEPTIONIST = "receptionist:sarah";
 const CALLER_ID = "+44 7700 900 418";
 
 export default function SimWrapper() {
+  // The mic is muted while the phone rings (the caller connects in the background), unmuted on Answer.
+  const [muted, setMuted] = useState(true);
   return (
-    <ConversationProvider>
-      <Sim />
+    <ConversationProvider isMuted={muted} onMutedChange={setMuted}>
+      <Sim setMuted={setMuted} />
     </ConversationProvider>
   );
 }
@@ -67,7 +69,7 @@ function startRingtone(): () => void {
   };
 }
 
-function Sim() {
+function Sim({ setMuted }: { setMuted: (m: boolean) => void }) {
   const now = useClock();
   const [phase, setPhase] = useState<Phase>("idle");
   const [lines, setLines] = useState<Line[]>([]);
@@ -80,6 +82,10 @@ function Sim() {
   const stopRingRef = useRef<(() => void) | null>(null);
   const idRef = useRef("");
   const endedRef = useRef(false);
+  const phaseRef = useRef<Phase>("idle");
+  const answeredRef = useRef(false);
+  const declinedRef = useRef(false);
+  const [vol, setVol] = useState({ in: 0, out: 0 });
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const conversation = useConversation({
@@ -92,10 +98,25 @@ function Sim() {
   });
 
   useEffect(() => {
+    phaseRef.current = phase;
     if (phase !== "live") return;
     const t = setInterval(() => setSecs((s) => s + 1), 1000);
-    return () => clearInterval(t);
-  }, [phase]);
+    // Live voice meter so the screen reacts the moment the receptionist speaks.
+    let raf = 0;
+    const loop = () => {
+      try {
+        setVol({ in: conversation.getInputVolume(), out: conversation.getOutputVolume() });
+      } catch {
+        /* not connected */
+      }
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    return () => {
+      clearInterval(t);
+      cancelAnimationFrame(raf);
+    };
+  }, [phase, conversation]);
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
@@ -110,8 +131,11 @@ function Sim() {
     setSecs(0);
     setConvId("");
     endedRef.current = false;
+    answeredRef.current = false;
+    declinedRef.current = false;
     idRef.current = "";
-    // Prepare the caller while the phone rings, so answering is instant.
+    setMuted(true);
+    // Prepare and connect the caller while the phone rings (mic muted, sound off), so answering is instant.
     sessionRef.current = fetch("/api/session", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -122,37 +146,48 @@ function Sim() {
       setPlan(s.plan);
       return s;
     });
-    sessionRef.current.catch((e) => setError((e as Error).message));
-    stopRingRef.current = startRingtone();
-    setPhase("ringing");
-  }
-
-  function decline() {
-    stopRingRef.current?.();
-    setPhase("idle");
-  }
-
-  async function answer() {
-    stopRingRef.current?.();
-    setPhase("connecting");
-    try {
-      await navigator.mediaDevices.getUserMedia({ audio: true }).then((st) => st.getTracks().forEach((t) => t.stop()));
-      const s = await sessionRef.current!;
-      // The receptionist speaks first ("Durham Smile Studio, Sarah speaking"), so Alex waits for them.
+    sessionRef.current.then((s) => {
+      if (declinedRef.current) return;
       conversation.startSession({
         signedUrl: s.signedUrl,
         connectionType: "websocket",
         dynamicVariables: s.dynamicVariables,
+        // The receptionist speaks first ("Durham Smile Studio, Sarah speaking"), so Alex waits for them.
         overrides: { agent: { firstMessage: "" }, tts: s.voice ? { voiceId: s.voice.voiceId, ...(s.tts ?? {}) } : undefined },
         onConnect: () => {
           idRef.current = conversation.getId();
-          setPhase("live");
+          if (declinedRef.current) { conversation.endSession(); return; }
+          if (answeredRef.current) goLive();
+          else conversation.setVolume({ volume: 0 });
         },
       });
-    } catch (e) {
-      setError((e as Error).message);
-      setPhase("idle");
-    }
+    }).catch((e) => setError((e as Error).message));
+    // Ask for the mic now (not on Answer) so there is no permission delay later.
+    navigator.mediaDevices.getUserMedia({ audio: true }).then((st) => st.getTracks().forEach((t) => t.stop())).catch(() => {});
+    stopRingRef.current = startRingtone();
+    setPhase("ringing");
+  }
+
+  function goLive() {
+    conversation.setVolume({ volume: 1 });
+    setMuted(false);
+    setSecs(0);
+    setPhase("live");
+  }
+
+  function decline() {
+    stopRingRef.current?.();
+    declinedRef.current = true;
+    endedRef.current = true;
+    try { conversation.endSession(); } catch { /* not connected yet */ }
+    setPhase("idle");
+  }
+
+  function answer() {
+    stopRingRef.current?.();
+    answeredRef.current = true;
+    if (idRef.current) goLive(); // already connected in the background: instant
+    else setPhase("connecting");
   }
 
   function hangUp() {
@@ -168,6 +203,8 @@ function Sim() {
   async function finish() {
     if (endedRef.current) return;
     endedRef.current = true;
+    stopRingRef.current?.();
+    if (!answeredRef.current) { setPhase("idle"); return; } // never answered: nothing to score
     const id = idRef.current;
     if (!id) return setPhase("idle");
     setConvId(id);
@@ -267,8 +304,12 @@ function Sim() {
                 <p className="fd-call-label">{phase === "connecting" ? "connecting…" : mmss}</p>
                 <div className={`fd-avatar ${conversation.isSpeaking ? "speaking" : ""}`}>?</div>
                 <p className="fd-caller">{CALLER_ID}</p>
-                <p className="fd-sub">{phase === "live" ? (conversation.isSpeaking ? "caller speaking…" : "listening…") : " "}</p>
-                <div className="fd-wave">{Array.from({ length: 18 }).map((_, i) => <i key={i} className={conversation.isSpeaking ? "on" : ""} style={{ animationDelay: `${(i % 6) * 0.08}s` }} />)}</div>
+                <p className="fd-sub">{phase === "live" ? (conversation.isSpeaking ? "caller speaking…" : vol.in > 0.04 ? "you're speaking…" : secs < 3 ? "connected · say hello" : "listening…") : " "}</p>
+                <div className="fd-wave">{Array.from({ length: 18 }).map((_, i) => {
+                  const lvl = conversation.isSpeaking ? Math.max(vol.out, 0.25) : vol.in;
+                  const shape = 0.45 + 0.55 * Math.abs(Math.sin(i * 1.7 + secs));
+                  return <i key={i} style={{ height: `${6 + Math.min(1, lvl * 2.2) * 30 * shape}px`, background: conversation.isSpeaking ? "var(--botanical-muted)" : lvl > 0.04 ? "#7fd1a8" : undefined }} />;
+                })}</div>
                 <div className="fd-keys">
                   {["mute", "keypad", "speaker", "add", "FaceTime", "contacts"].map((k) => <span key={k}><i />{k}</span>)}
                 </div>
@@ -405,7 +446,7 @@ const CSS = `
 @keyframes fd-pulse{0%{box-shadow:0 0 0 0 rgba(48,164,108,.6)}100%{box-shadow:0 0 0 18px rgba(48,164,108,0)}}
 .fd-end{margin-top:auto}
 .fd-wave{display:flex;gap:4px;align-items:center;height:40px;margin:22px 0}
-.fd-wave i{width:4px;height:6px;border-radius:4px;background:rgba(255,255,255,.35)}
+.fd-wave i{width:4px;height:6px;border-radius:4px;background:rgba(255,255,255,.35);transition:height .08s linear}
 .fd-wave i.on{background:var(--botanical-muted);animation:fd-bar .6s ease-in-out infinite alternate}
 @keyframes fd-bar{from{height:6px}to{height:34px}}
 .fd-keys{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 18px;font-size:11px;opacity:.8}
