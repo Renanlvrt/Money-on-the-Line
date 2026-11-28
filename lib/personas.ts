@@ -47,7 +47,7 @@ export const SCENARIOS: Scenario[] = [
     label: "Price objection - Invisalign",
     treatment: "Invisalign clear aligners",
     treatmentValueGBP: 3500,
-    objection: "When they tell you the price, react naturally (\"ooh, that's a little bit expensive\"), say you heard it was cheaper at a practice down the road, and ask why it's that much with them. Then listen: if they explain finance (e.g. 0% interest monthly payments) or why they're worth it (quality, reviews), react like a real person and consider booking a consultation.",
+    objection: "When they tell you the price, react naturally (\"ooh, that's a little bit expensive\"), say you heard it was cheaper at a practice down the road, and ask why it's that much with them. Then just listen. Never suggest solutions yourself. Only if the receptionist explains something convincing on their own, warm up and maybe agree to come in.",
     firstMessage: "Hi, yeah, um... I wanted to hear about your options for Invisalign? I heard you guys do it.",
   },
   {
