@@ -94,9 +94,13 @@ async function setupVoices(state: State) {
     form.append("remove_background_noise", "true");
     form.append("description", c.description);
     form.append("files", new Blob([await fs.readFile(c.file)]), path.basename(c.file));
-    const r = await el("POST", "/v1/voices/add", form, true);
-    if (r.voice_id) state.voices[c.key] = { voiceId: r.voice_id, kind: "clone", gender: c.gender };
-    console.log(`+ clone ${c.key}`, r.voice_id ?? "");
+    try {
+      const r = await el("POST", "/v1/voices/add", form, true);
+      if (r.voice_id) state.voices[c.key] = { voiceId: r.voice_id, kind: "clone", gender: c.gender };
+      console.log(`+ clone ${c.key}`, r.voice_id ?? "");
+    } catch (e) {
+      console.warn(`- clone ${c.key} failed (cloning needs a Full seat on the key's workspace):`, (e as Error).message.slice(0, 220));
+    }
   }
   for (const d of recipe.designed) {
     if (state.voices[d.key]) continue;
