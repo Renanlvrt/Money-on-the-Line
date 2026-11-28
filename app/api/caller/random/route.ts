@@ -9,7 +9,7 @@ export async function GET(req: Request) {
   const persona = pick(PERSONA_SEEDS.filter((p) => p.name !== exclude));
   const all = voices();
   const matching = all.filter((v) => v.gender === persona.gender);
-  const voice = pick(matching.length ? matching : all);
+  const voice = all.find((v) => v.key === persona.voiceKey) ?? pick(matching.length ? matching : all);
   const choice: CallerChoice = {
     personaName: persona.name,
     voiceKey: voice?.key ?? "",

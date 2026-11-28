@@ -10,6 +10,7 @@ type Line = { role: "agent" | "user"; text: string };
 
 interface SessionInfo {
   signedUrl: string;
+  conversationToken?: string;
   dynamicVariables: Record<string, string | number>;
   firstMessage: string;
   voice?: { key: string; voiceId: string; kind: string };
@@ -105,10 +106,8 @@ function CallConsole() {
       if (s.error) throw new Error(s.error);
       setInfo(s);
       const phoneMode = route !== "laptop";
-      const begin = () =>
-        conversation.startSession({
-          signedUrl: s.signedUrl,
-          connectionType: "websocket",
+      const begin = async () => {
+        const options = {
           dynamicVariables: s.dynamicVariables,
           overrides: { agent: { firstMessage: s.firstMessage }, tts: s.voice ? { voiceId: s.voice.voiceId } : undefined },
           inputDeviceId: dev.inputDeviceId,
@@ -122,7 +121,17 @@ function CallConsole() {
                 if (!agentSpokeRef.current && !endedRef.current) conversation.sendUserMessage("Hello?");
               }, 4000);
           },
-        });
+        };
+        if (s.conversationToken) {
+          try {
+            await conversation.startSession({ ...options, conversationToken: s.conversationToken, connectionType: "webrtc" });
+            return;
+          } catch {
+            try { conversation.endSession(); } catch { /* no active session */ }
+          }
+        }
+        await conversation.startSession({ ...options, signedUrl: s.signedUrl, connectionType: "websocket" });
+      };
       if (!phoneMode) { await begin(); return; }
 
       agentSpokeRef.current = false;
@@ -222,7 +231,7 @@ function CallConsole() {
               </div>
             </div>
             <div className="mt-3 flex flex-wrap gap-2 text-xs">
-              <span className="rounded-full bg-white/5 px-3 py-1">🎙️ {caller.voiceKey.replace(/^designed_|^remix_/, "").replace(/_/g, " ") || "random voice"}{caller.voiceKey.startsWith("clone") ? " (cloned)" : caller.voiceKey.startsWith("remix") ? " (remixed clone)" : " (designed)"}</span>
+              <span className="rounded-full bg-white/5 px-3 py-1">🎙️ {caller.voiceKey.replace(/^designed_|^remix_|^lib_/, "").replace(/_/g, " ") || "random voice"}{caller.voiceKey.startsWith("clone") ? " (your cloned voice)" : caller.voiceKey.startsWith("remix") ? " (remixed clone)" : caller.voiceKey.startsWith("lib_") ? " (real voice)" : " (designed)"}</span>
               <span className="rounded-full bg-white/5 px-3 py-1">💬 {SCENARIOS.find((x) => x.id === caller.scenarioId)?.label}</span>
               <span className="rounded-full bg-white/5 px-3 py-1">🔊 {ENVIRONMENTS[caller.environment].label}</span>
             </div>

@@ -28,7 +28,7 @@ export async function createClone(audio: Blob, key: string): Promise<string> {
   const fd = new FormData();
   fd.append("name", `MOTL ${key}`);
   fd.append("description", "Founder (consented). Casual phone-style recording, re-clone for naturalness.");
-  fd.append("remove_background_noise", "true");
+  fd.append("remove_background_noise", "false"); // ElevenLabs: noise removal can degrade clean samples
   fd.append("files", audio, `${key}.webm`);
   const res = await fetch("https://api.elevenlabs.io/v1/voices/add", { method: "POST", headers: { "xi-api-key": elKey() }, body: fd });
   if (!res.ok) throw new Error(`clone HTTP ${res.status}: ${(await res.text()).slice(0, 300)}`);

@@ -2,7 +2,7 @@
 // for the receptionist's focus, and returns a signed URL + overrides for the browser session.
 import { planCall, SCENARIOS, type EnvironmentId } from "@/lib/personas";
 import { loadGraph, contextFor } from "@/lib/graph";
-import { agentId, pickVoice, signedUrl } from "@/lib/server/el";
+import { agentId, pickVoice, signedUrl, el } from "@/lib/server/el";
 
 
 interface Body {
@@ -14,6 +14,12 @@ interface Body {
   personaName?: string;
   /** phone mode: the receptionist speaks first, so the caller waits silently */
   phoneMode?: boolean;
+}
+
+async function conversationToken(agent: string): Promise<string> {
+  const result = await el<{ token: string }>(`/v1/convai/conversation/token?agent_id=${encodeURIComponent(agent)}`);
+  if (!result.token) throw new Error("ElevenLabs did not return a WebRTC token");
+  return result.token;
 }
 
 export async function POST(req: Request) {
@@ -30,12 +36,13 @@ export async function POST(req: Request) {
       focus: ctx.focus,
       personaName: body.personaName || undefined,
     });
-    const voice = pickVoice(plan.persona.gender, body.voiceKey || undefined);
+    const voice = pickVoice(plan.persona.gender, body.voiceKey || plan.persona.voiceKey);
 
     if (body.mode === "drill") {
       const id = agentId("drill");
       return Response.json({
         signedUrl: await signedUrl(id),
+        conversationToken: await conversationToken(id),
         voice,
         plan,
         dynamicVariables: {
@@ -54,6 +61,7 @@ export async function POST(req: Request) {
     const id = agentId(`caller_${plan.environment}`);
     return Response.json({
       signedUrl: await signedUrl(id),
+      conversationToken: await conversationToken(id),
       voice,
       plan,
       dynamicVariables: plan.dynamicVariables,

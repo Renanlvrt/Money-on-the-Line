@@ -62,7 +62,7 @@ export default function VoiceLab() {
   async function createClone() {
     if (!blob) return;
     const key = `clone_founder_v${clones.length + 1}`;
-    setStatus("Creating the new clone (background noise removed)…");
+    setStatus("Creating the new clone…");
     const r = await fetch(`/api/voicelab?key=${key}`, { method: "POST", body: blob });
     const j = await r.json();
     setStatus(j.ok ? `New clone ready: ${key}. Compare below.` : `Error: ${j.error}`);

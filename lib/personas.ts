@@ -7,20 +7,20 @@ export type EnvironmentId = "street" | "office" | "cafe" | "home";
 /** One caller agent per environment, because ElevenLabs background_sound cannot be overridden per call. */
 export const ENVIRONMENTS: Record<EnvironmentId, { label: string; preset: string | null; volume: number; context: string }> = {
   street: {
-    label: "Walking in town", preset: "city", volume: 0.3,
-    context: "You are walking down a busy street in town on your mobile, traffic and people around you. Once, early on, react to it briefly and naturally, e.g. 'sorry, bus just went past' or 'hang on, crossing the road', then carry on.",
+    label: "Walking in town", preset: "city", volume: 0.18,
+    context: "You are walking down a busy street in town on your mobile, traffic and people around you.",
   },
   office: {
-    label: "On lunch break at work", preset: "office1", volume: 0.25,
-    context: "You are on your lunch break at work, phoning from a corner of a busy open-plan office. Speak a little quieter. Once, react briefly, e.g. 'sorry, someone's just asked me something' or 'sorry, it's a bit noisy here', then carry on.",
+    label: "On lunch break at work", preset: "office1", volume: 0.15,
+    context: "You are on your lunch break at work, phoning from a corner of a busy open-plan office. Speak a little quieter.",
   },
   cafe: {
-    label: "In a cafe", preset: "restaurant", volume: 0.28,
-    context: "You are sitting in a busy cafe with a coffee, phoning on your mobile, chatter and cups around you. Once, react briefly, e.g. 'sorry, it's loud in here, can you say that again?', then carry on.",
+    label: "In a cafe", preset: "restaurant", volume: 0.17,
+    context: "You are sitting in a busy cafe with a coffee, phoning on your mobile, chatter and cups around you.",
   },
   home: {
-    label: "At home", preset: "city", volume: 0.1,
-    context: "You are at home on the sofa with the window open, a bit of traffic outside, phoning on your mobile. Once, react briefly, e.g. 'sorry, just shutting the window', then carry on.",
+    label: "At home", preset: "city", volume: 0.12,
+    context: "You are at home on the sofa with the window open, a bit of traffic outside, phoning on your mobile.",
   },
 };
 
@@ -75,16 +75,46 @@ export interface PersonaSeed {
   situation: string;
   speakingStyle: string;
   gender: "female" | "male";
+  /** Matching voice from elevenlabs/state.json (Voice Library voices sound more human than Voice Design). */
+  voiceKey?: string;
 }
 
 export const PERSONA_SEEDS: PersonaSeed[] = [
-  { name: "Alex", age: 24, area: "Durham city", situation: "works in a coffee shop in town, wants straighter teeth before graduating", speakingStyle: "relaxed, friendly, a bit hesitant about money", gender: "male" },
-  { name: "Gemma", age: 34, area: "Chester-le-Street", situation: "mum of two, works part-time in a nursery", speakingStyle: "friendly, chatty, a bit rushed", gender: "female" },
-  { name: "Dave", age: 52, area: "Stockton", situation: "self-employed electrician", speakingStyle: "direct, practical, slightly sceptical", gender: "male" },
-  { name: "Priya", age: 27, area: "Durham city", situation: "junior accountant, wedding next summer", speakingStyle: "polite, organised, asks precise questions", gender: "female" },
-  { name: "Liam", age: 22, area: "Gateshead", situation: "student working in a bar", speakingStyle: "casual, informal, a little unsure", gender: "male" },
-  { name: "Margaret", age: 63, area: "Darlington", situation: "recently retired teacher", speakingStyle: "warm, careful, wants reassurance", gender: "female" },
-  { name: "Tom", age: 41, area: "Sunderland", situation: "warehouse manager, busy dad", speakingStyle: "short sentences, a bit impatient", gender: "male" },
+  {
+    name: "Alex", age: 24, area: "Durham city", gender: "male", voiceKey: "clone_founder",
+    situation: "final-year student who works shifts in a coffee shop on Saddler Street; wants straighter teeth before graduation photos in the summer; paid monthly and careful with money",
+    speakingStyle: "relaxed and friendly, a bit hesitant about money, says 'to be honest' and 'like' a lot, laughs a little when nervous, sometimes trails off mid-sentence",
+  },
+  {
+    name: "Gemma", age: 34, area: "Chester-le-Street", gender: "female", voiceKey: "lib_gemma_northern",
+    situation: "mum of two (Ruby, 6, and Alfie, 3), part-time at a nursery; phoning while the kids watch telly; her husband Lee does shifts at Nissan",
+    speakingStyle: "warm and chatty, a bit rushed, says 'pet' and 'honestly' and 'd'you know what I mean', apologises a lot, gets distracted then comes back to the point",
+  },
+  {
+    name: "Dave", age: 52, area: "Stockton", gender: "male", voiceKey: "lib_dave_yorkshire_mid",
+    situation: "self-employed electrician, married to Karen, ringing from his van between jobs; lost a back tooth years ago and has been putting off sorting it",
+    speakingStyle: "direct and practical, slightly sceptical, short sentences, says 'right' and 'fair enough' and 'what's the damage then', doesn't like being sold to",
+  },
+  {
+    name: "Priya", age: 27, area: "Durham city", gender: "female", voiceKey: "lib_priya_british_young",
+    situation: "junior accountant at a firm in Newcastle, getting married next summer, has a spreadsheet for the wedding budget",
+    speakingStyle: "polite and organised, asks precise questions, wants exact numbers and what is included, says 'okay, perfect' and 'just to check', thinks out loud about the budget",
+  },
+  {
+    name: "Liam", age: 22, area: "Gateshead", gender: "male", voiceKey: "lib_liam_geordie_young",
+    situation: "student working weekends in a bar on the Quayside; chipped a front tooth at five-a-side and is self-conscious about it",
+    speakingStyle: "casual and informal, a little unsure, says 'aye', 'like' and 'is that alright?', mumbles a bit, slightly embarrassed to be asking",
+  },
+  {
+    name: "Margaret", age: 63, area: "Darlington", gender: "female", voiceKey: "lib_margaret_british_mid",
+    situation: "recently retired primary school teacher; her old dentist retired and she wants somewhere she can trust; a bit nervous of dentists since a bad experience",
+    speakingStyle: "warm, careful and polite, wants reassurance, says 'oh lovely' and 'now, the thing is', asks them to repeat prices slowly so she can write them down",
+  },
+  {
+    name: "Tom", age: 41, area: "Sunderland", gender: "male", voiceKey: "lib_tom_northern_mid",
+    situation: "warehouse manager and busy dad, phoning on his lunch break; wife has been on at him to get his teeth whitened for their anniversary",
+    speakingStyle: "short sentences, a bit impatient, says 'yeah, yeah' and 'go on then', wants the bottom line quickly, softens up if the receptionist is friendly",
+  },
 ];
 
 /** Voice roster: filled by scripts/setup-elevenlabs.ts (cloned + designed + remixed voices). */
