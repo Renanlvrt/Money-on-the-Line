@@ -84,7 +84,19 @@ if ($Action -eq "dialphone") {
   Start-Sleep -Milliseconds 1200
   if (-not (Press-DialledCall $Phone 12)) { exit 2 }
   # If Phone Link put the call audio on the PC, move it back to the phone (the iPhone is on speaker next to the laptop).
-  if (-not (Press-When 'Transfer.*phone|Switch.*phone|Use (mobile|phone)|Move.*phone' 4)) { [Console]::WriteLine("audio already on the phone") }
+  # Speakerphone route: the call sound must stay on the iPhone, otherwise the laptop mic cancels Alex's voice.
+  $deadline = (Get-Date).AddSeconds(6); $seen = @{}; $moved = $false
+  while ((Get-Date) -lt $deadline -and -not $moved) {
+    foreach ($b in Get-PhoneLinkButtons) {
+      $seen[$b.Name] = 1
+      if ($b.Name -match '(Transfer|Switch|Move|Use).*(phone|iPhone|mobile|device)|^(Use|Audio on) (phone|iPhone|mobile)' -and $b.Name -notmatch 'PC|computer|^Call') {
+        if (Invoke-Button $b.El) { [Console]::WriteLine("pressed: $($b.Name)"); $moved = $true; break }
+      }
+    }
+    Start-Sleep -Milliseconds 300
+  }
+  if (-not $moved) { [Console]::WriteLine("no transfer-to-phone button found") }
+  [Console]::WriteLine("buttons seen: " + (($seen.Keys | Where-Object { $_ -and $_ -notmatch '^[0-9*#]$' }) -join ' | '))
   exit 0
 }
 if ($Action -eq "transfer") { if (Press-When 'Transfer.*PC|Switch.*PC|Use PC' $TimeoutSec) { exit 0 } else { exit 3 } }

@@ -30,7 +30,7 @@ export default function CallConsoleWrapper({ twilioConfigured }: { twilioConfigu
 function CallConsole({ twilioConfigured }: { twilioConfigured: boolean }) {
   const router = useRouter();
   const [phone, setPhone] = useState("");
-  const [route, setRoute] = useState<PhoneRoute>(twilioConfigured ? "twilio" : "cables");
+  const [route, setRoute] = useState<PhoneRoute>(twilioConfigured ? "twilio" : "speaker");
   const [caller, setCaller] = useState<CallerChoice>(DEMO_CALLER);
   const [shuffling, setShuffling] = useState(false);
   const [receptionistId, setReceptionistId] = useState("receptionist:sarah");

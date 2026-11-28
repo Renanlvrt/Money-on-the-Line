@@ -17,6 +17,7 @@ export async function POST(req: Request) {
   return new Promise<Response>((resolve) => {
     execFile("pwsh", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", script, action, "-Phone", number, "-TimeoutSec", timeout], { timeout: 70000 }, (err, stdout, stderr) => {
       const out = stdout.trim();
+      console.log(`[phonelink ${action}] ${err ? "FAILED " : ""}${out}`);
       resolve(Response.json({ ok: !err, output: out, error: err ? (stderr || out || err.message).slice(0, 300) : undefined }, { status: err ? 502 : 200 }));
     });
   });
