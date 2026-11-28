@@ -55,7 +55,7 @@ export function waitForGreeting(onLevel: (lvl: number) => void, timeoutMs = 9000
       if (speech < floor) floor = speech; else floor += 0.01; // follow the room slowly upwards, instantly downwards
       // Speech: clearly above the room in the 700-3000 Hz band. The ringback tone (400/450 Hz) does not reach this band
       // (measured: speech band stays at the floor while the tone band jumps), so no tone comparison is needed.
-      const voiced = speech > floor + 6;
+      const voiced = speech > floor + 8;
       if (voiced && speechMs === 0) log(`voice start ${speech.toFixed(1)} (floor ${floor.toFixed(1)})`);
       onLevel(Math.max(0, Math.min(1, (speech - floor) / 30)));
       if (voiced) {
@@ -64,11 +64,11 @@ export function waitForGreeting(onLevel: (lvl: number) => void, timeoutMs = 9000
         quietMs = 0;
       } else if (speechMs > 0) {
         quietMs += STEP;
-        if (speechMs < 250 && quietMs > 600) { speechMs = 0; firstSpeech = 0; } // a click or bump, not a hello
+        if (speechMs < 400 && quietMs > 700) { speechMs = 0; firstSpeech = 0; } // a click or bump, not a hello
       }
       if (now - lastLog > 1000) { lastLog = now; log(`speech ${speech.toFixed(1)} tone ${tone.toFixed(1)} floor ${floor.toFixed(1)} speechMs ${speechMs} quietMs ${quietMs}`); }
       // Greeting finished: >=300 ms of speech then >=600 ms of quiet, or 4 s after they started talking.
-      if (speechMs >= 200 && (quietMs >= 600 || now - firstSpeech > 4000)) { log("detected -> AI starts"); done?.("greeting"); }
+      if (speechMs >= 500 && (quietMs >= 600 || now - firstSpeech > 4000)) { log("detected -> AI starts"); done?.("greeting"); }
       else if (now - started > timeoutMs) done?.("timeout");
     }, STEP);
     cleanup = () => {

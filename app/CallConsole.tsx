@@ -196,12 +196,12 @@ function CallConsole({ twilioConfigured }: { twilioConfigured: boolean }) {
       if (route === "speaker") {
         // Real call from the founder's iPhone on speaker: wait for the receptionist's hello, then Alex opens.
         setPhase("ringing");
+        // 1) Place the call from the iPhone (Phone Link presses the green button itself). 2) Only then listen for hello.
+        const d = await phoneLinkResult("dialphone", phone);
+        if (endedRef.current) return;
+        if (!d.ok) throw new Error(`Phone Link could not place the call: ${d.error || d.output || "unknown error"}`);
         const g = waitForGreeting(setLevel);
         greetRef.current = g;
-        // Dial from the iPhone via Phone Link, keeping the call audio on the phone (tap Speaker on the iPhone).
-        phoneLinkResult("dialphone", phone).then((d) => {
-          if (!d.ok && !endedRef.current) setError(`Phone Link could not dial: ${d.error || d.output || "dial on the iPhone by hand"}`);
-        });
         const r = await g.promise;
         if (endedRef.current || r === "cancelled") return;
         if (r === "timeout") throw new Error("Nobody answered within 90 s.");

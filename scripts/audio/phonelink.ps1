@@ -45,7 +45,8 @@ function Press-When([string]$pattern, [int]$seconds) {
   $deadline = (Get-Date).AddSeconds($seconds)
   while ((Get-Date) -lt $deadline) {
     $all = Get-PhoneLinkButtons
-    $b = $all | Where-Object { $_.Name -match $pattern } | Select-Object -First 1
+    # Never press notification "Call Back" buttons (they ring someone else).
+    $b = $all | Where-Object { $_.Name -match $pattern -and $_.Name -notmatch '^Call Back' } | Select-Object -First 1
     if ($b -and (Invoke-Button $b.El)) { [Console]::WriteLine("pressed: $($b.Name)"); return $true }
     Start-Sleep -Milliseconds 300
   }
@@ -53,20 +54,35 @@ function Press-When([string]$pattern, [int]$seconds) {
   return $false
 }
 
+# Press the dial pad's green button only if it holds exactly the consented number.
+function Press-DialledCall([string]$phone, [int]$seconds) {
+  $want = ($phone -replace '[^\d]', '') -replace '^0', '44'
+  $deadline = (Get-Date).AddSeconds($seconds)
+  while ((Get-Date) -lt $deadline) {
+    foreach ($b in (Get-PhoneLinkButtons | Where-Object { $_.Name -match '^Call Dialled number' })) {
+      $got = ($b.Name -replace '[^\d]', '') -replace '^0', '44'
+      if ($got -eq $want -and (Invoke-Button $b.El)) { [Console]::WriteLine("pressed: $($b.Name)"); return $true }
+    }
+    Start-Sleep -Milliseconds 250
+  }
+  [Console]::WriteLine("dial pad call button not found for $phone")
+  return $false
+}
+
 if ($Action -eq "dial") {
   if ($Phone -notmatch '^\+?\d{8,15}$') { throw "A valid phone number is required" }
   Start-Process -FilePath "tel:$Phone"
   Start-Sleep -Milliseconds 1200
-  if (-not (Press-When '^(Call|Dial|Place call|Start call)( .*)?$' 12)) { exit 2 }
+  if (-not (Press-DialledCall $Phone 12)) { exit 2 }
   if (Press-When 'Transfer.*PC|Switch.*PC|Use PC' $TimeoutSec) { exit 0 } else { exit 3 }
 }
 if ($Action -eq "dialphone") {
   if ($Phone -notmatch '^\+?\d{8,15}$') { throw "A valid phone number is required" }
   Start-Process -FilePath "tel:$Phone"
   Start-Sleep -Milliseconds 1200
-  if (-not (Press-When '^(Call|Dial|Place call|Start call)( .*)?$' 12)) { exit 2 }
+  if (-not (Press-DialledCall $Phone 12)) { exit 2 }
   # If Phone Link put the call audio on the PC, move it back to the phone (the iPhone is on speaker next to the laptop).
-  if (-not (Press-When 'Transfer.*phone|Switch.*phone|Use (mobile|phone)|Move.*phone' $TimeoutSec)) { [Console]::WriteLine("audio already on the phone") }
+  if (-not (Press-When 'Transfer.*phone|Switch.*phone|Use (mobile|phone)|Move.*phone' 4)) { [Console]::WriteLine("audio already on the phone") }
   exit 0
 }
 if ($Action -eq "transfer") { if (Press-When 'Transfer.*PC|Switch.*PC|Use PC' $TimeoutSec) { exit 0 } else { exit 3 } }
