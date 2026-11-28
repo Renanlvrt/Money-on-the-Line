@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FrontDoor: Staff Learning &amp; Training Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ground: #F5F5F2;
+      --surface: #FFFFFF;
+      --tonal: #EFEFE9;
+      --hairline: #DFDFD9;
+      --hairline-strong: #CACAC2;
+      --botanical: #132A22;
+      --botanical-muted: #B9D2C7;
+      --accent: #184E3B;
+      --accent-tint: #E8F2EE;
+      --attention: #A83E24;
+      --attention-tint: #FAECE8;
+      --ink: #141816;
+      --ink-muted: #525A56;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    ::selection {
+      background: var(--accent);
+      color: var(--ground);
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    body {
+      font-family: 'Hanken Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--ground);
+      color: var(--ink);
+      min-height: 100vh;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+    .mono { font-family: 'JetBrains Mono', monospace; font-size: 13px; }
+
+    .view-radio {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Minimal Top Header (56px) */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--hairline);
+      min-height: 56px;
+      padding: 10px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--botanical);
+      color: var(--ground);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .topbar-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .topbar-clinic {
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--hairline-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .nav-btn:hover {
+      background: var(--tonal);
+      border-color: var(--ink);
+    }
+
+    /* Workspace: Expands smoothly to fill page when any module is active */
+    .workspace {
+      width: 100%;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 28px 36px 36px;
+      transition: max-width 0.32s cubic-bezier(0.22, 1, 0.36, 1), padding 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #s-a:checked ~ .workspace,
+    #s-b:checked ~ .workspace,
+    #s-c:checked ~ .workspace,
+    #s-d:checked ~ .workspace {
+      max-width: 100%;
+      padding: 14px 20px 28px;
+    }
+
+    .outer-frame {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 24px;
+      display: grid;
+      grid-template-columns: 1fr 310px;
+      min-height: calc(100vh - 122px);
+      overflow: clip;
+      transition: min-height 0.32s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.32s ease;
+    }
+
+    #s-a:checked ~ .workspace .outer-frame,
+    #s-b:checked ~ .workspace .outer-frame,
+    #s-c:checked ~ .workspace .outer-frame,
+    #s-d:checked ~ .workspace .outer-frame {
+      min-height: calc(100vh - 88px);
+      box-shadow: 0 18px 44px rgba(19, 42, 34, 0.08);
+    }
+
+    .left-canvas {
+      padding: 34px 38px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* View Visibility & Smooth Expand Animation */
+    .view-block { display: none; }
+
+    #s-plan:checked ~ .workspace #view-plan {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+      height: 100%;
+      animation: fadeSlide 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #s-a:checked ~ .workspace #view-a,
+    #s-b:checked ~ .workspace #view-b,
+    #s-c:checked ~ .workspace #view-c,
+    #s-d:checked ~ .workspace #view-d {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      animation: expandModule 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes expandModule {
+      from { opacity: 0; transform: scale(0.97); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    /* PAGE 2 (UI drawing.pdf): Summary Block + 2x2 Large Module Pills */
+    .summary-block {
+      background: var(--ground);
+      border: 1px solid var(--hairline);
+      border-radius: 18px;
+      padding: 28px 32px;
+    }
+
+    .summary-block h1 {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 16px;
+    }
+
+    .summary-list {
+      list-style: none;
+      display: grid;
+    }
+
+    .summary-list li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 0;
+      border-top: 1px solid var(--hairline);
+      font-size: 15.5px;
+    }
+
+    .summary-list li:first-child { border-top: none; padding-top: 4px; }
+    .summary-list li:last-child { padding-bottom: 0; }
+
+    .est-time {
+      font-size: 13.5px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    .points-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+      flex: 1;
+      align-content: stretch;
+    }
+
+    .point-pill {
+      display: grid;
+      grid-template-columns: 1fr 116px;
+      align-items: center;
+      border: 1px solid var(--hairline-strong);
+      border-radius: 36px;
+      padding: 30px 34px;
+      background: var(--surface);
+      cursor: pointer;
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .point-pill:hover {
+      transform: translateY(-2px);
+      border-color: var(--botanical);
+      box-shadow: 0 10px 24px rgba(19, 42, 34, 0.06);
+    }
+
+    .point-left { padding-right: 20px; }
+
+    .point-title {
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      margin-bottom: 6px;
+    }
+
+    .point-sub {
+      font-size: 14px;
+      color: var(--ink-muted);
+    }
+
+    .point-right {
+      border-left: 1px solid var(--hairline-strong);
+      padding-left: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .point-time {
+      font-size: 13.5px;
+      color: var(--ink-muted);
+    }
+
+    .point-pct {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--accent);
+    }
+
+    .point-pct.needs-work { color: var(--attention); }
+
+    /* PAGE 3 (UI drawing.pdf): 2-Cycle Flow (6 Un-nested Blocks) */
+    .module-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding-bottom: 6px;
+    }
+
+    .module-head h1 {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .content-learning {
+      background: var(--ground);
+      border: 1px solid var(--hairline);
+      border-radius: 22px;
+      padding: 26px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .content-learning h2 {
+      font-size: 19px;
+      font-weight: 700;
+    }
+
+    .content-learning p {
+      font-size: 15.5px;
+      color: var(--ink-muted);
+      max-width: 75ch;
+    }
+
+    .spoken-script {
+      font-size: 16.5px;
+      font-weight: 500;
+      color: var(--ink);
+      line-height: 1.55;
+      max-width: 72ch;
+    }
+
+    .call-mock-bar {
+      background: var(--botanical);
+      color: var(--ground);
+      border-radius: 999px;
+      padding: 18px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .call-mock-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .mic-circle {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.14);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .call-title {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .call-persona {
+      font-size: 13px;
+      color: var(--botanical-muted);
+    }
+
+    .waveform {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      height: 24px;
+    }
+
+    .waveform span {
+      width: 3px;
+      border-radius: 2px;
+      background: var(--botanical-muted);
+      animation: eqPulse 1.4s ease-in-out infinite;
+    }
+
+    .waveform span:nth-child(2) { animation-delay: 0.15s; }
+    .waveform span:nth-child(3) { animation-delay: 0.35s; }
+    .waveform span:nth-child(4) { animation-delay: 0.55s; }
+    .waveform span:nth-child(5) { animation-delay: 0.25s; }
+    .waveform span:nth-child(6) { animation-delay: 0.45s; }
+
+    @keyframes eqPulse {
+      0%, 100% { transform: scaleY(0.55); opacity: 0.7; }
+      50% { transform: scaleY(1); opacity: 1; }
+    }
+
+    .timer-pill {
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--ground);
+    }
+
+    .feedback-block {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 22px;
+      padding: 24px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .feedback-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .feedback-head h2 {
+      font-size: 19px;
+      font-weight: 700;
+    }
+
+    .score-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .score-pass { background: var(--accent-tint); color: var(--accent); }
+    .score-work { background: var(--attention-tint); color: var(--attention); }
+
+    .feedback-list {
+      list-style: none;
+      display: grid;
+      gap: 10px;
+      font-size: 15px;
+    }
+
+    .feedback-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      color: var(--ink);
+    }
+
+    .fb-icon {
+      margin-top: 3px;
+      flex-shrink: 0;
+    }
+
+    .fb-icon.pass { color: var(--accent); }
+    .fb-icon.fix { color: var(--attention); }
+
+    /* Persistent Sticky Right-Hand Module Tracker & Pass Status */
+    .module-tracker {
+      border-left: 1px solid var(--hairline);
+      background: var(--ground);
+      padding: 30px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 24px;
+      position: sticky;
+      top: 0;
+      align-self: start;
+      min-height: calc(100vh - 88px);
+    }
+
+    .tracker-top {
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--hairline);
+      margin-bottom: 18px;
+    }
+
+    .tracker-top h2 {
+      font-size: 19px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .pass-summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .progress-bar {
+      height: 4px;
+      background: var(--hairline);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 50%;
+      background: var(--accent);
+      border-radius: 999px;
+    }
+
+    .tracker-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .tracker-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background-color 0.14s ease, border-color 0.14s ease;
+    }
+
+    .tracker-item:hover {
+      background: var(--surface);
+      border-color: var(--hairline);
+    }
+
+    #s-a:checked ~ .workspace label[for="s-a"].tracker-item,
+    #s-b:checked ~ .workspace label[for="s-b"].tracker-item,
+    #s-c:checked ~ .workspace label[for="s-c"].tracker-item,
+    #s-d:checked ~ .workspace label[for="s-d"].tracker-item {
+      background: var(--surface);
+      border-color: var(--hairline-strong);
+    }
+
+    .step-badge {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .badge-pass { background: var(--accent); color: var(--ground); }
+    .badge-active { border: 2px solid var(--attention); color: var(--attention); background: var(--attention-tint); }
+    .badge-todo { border: 1px solid var(--hairline-strong); color: var(--ink-muted); background: var(--surface); }
+
+    .tracker-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .tracker-status {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+
+    .tracker-status.pass { color: var(--accent); font-weight: 600; }
+    .tracker-status.work { color: var(--attention); font-weight: 600; }
+
+    .tracker-footer {
+      padding-top: 16px;
+      border-top: 1px solid var(--hairline);
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+
+    @media (max-width: 1024px) {
+      .outer-frame { grid-template-columns: 1fr; }
+      .module-tracker {
+        border-left: none;
+        border-top: 1px solid var(--hairline);
+        position: static;
+        min-height: auto;
+      }
+      .points-grid { grid-template-columns: 1fr; }
+      .left-canvas { padding: 24px 20px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .workspace, .outer-frame, .view-block, .point-pill, .nav-btn, .tracker-item {
+        transition: none;
+        animation: none;
+      }
+      .waveform span { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <input class="view-radio" type="radio" name="staff-view" id="s-plan" checked />
+  <input class="view-radio" type="radio" name="staff-view" id="s-a" />
+  <input class="view-radio" type="radio" name="staff-view" id="s-b" />
+  <input class="view-radio" type="radio" name="staff-view" id="s-c" />
+  <input class="view-radio" type="radio" name="staff-view" id="s-d" />
+
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="avatar">CM</div>
+      <div>
+        <span class="topbar-name">Chloe M. · Front-Desk Learning</span>
+        <span class="topbar-clinic"> · Durham Dental Studio</span>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <label class="nav-btn" for="s-plan">Training Plan</label>
+      <a class="nav-btn" href="manager-portal.html">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+        <span>Manager Portal</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <div class="outer-frame">
+      <div class="left-canvas">
+
+        <!-- VIEW 1: TRAINING PLAN OVERVIEW (UI drawing.pdf Page 2) -->
+        <section class="view-block" id="view-plan">
+          <div class="summary-block">
+            <h1>Your summary of the training plan</h1>
+            <ul class="summary-list">
+              <li>
+                <span><strong>Handling Price Objections:</strong> Lead with value &amp; indicative ranges before quoting</span>
+                <span class="est-time tabular">~ 12 mins</span>
+              </li>
+              <li>
+                <span><strong>Calming Anxious Callers:</strong> Validate nerves and ask open discovery questions</span>
+                <span class="est-time tabular">~ 10 mins</span>
+              </li>
+              <li>
+                <span><strong>Booking &amp; Soft-Close:</strong> Offer two slot choices and capture callback details</span>
+                <span class="est-time tabular">~ 15 mins</span>
+              </li>
+              <li>
+                <span><strong>Clinical Red-Flag Triage:</strong> Spot urgent symptoms and escalate safely</span>
+                <span class="est-time tabular">~ 8 mins</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="points-grid">
+            <label class="point-pill" for="s-a">
+              <div class="point-left">
+                <div class="point-title">Handling Price Objections</div>
+                <div class="point-sub">Value-first fee framing &amp; scan inclusions</div>
+              </div>
+              <div class="point-right">
+                <span class="point-time tabular">12 min</span>
+                <span class="point-pct tabular">85%</span>
+              </div>
+            </label>
+
+            <label class="point-pill" for="s-b">
+              <div class="point-left">
+                <div class="point-title">Calming Anxious Callers</div>
+                <div class="point-sub">Reassurance &amp; open discovery questions</div>
+              </div>
+              <div class="point-right">
+                <span class="point-time tabular">10 min</span>
+                <span class="point-pct needs-work tabular">60%</span>
+              </div>
+            </label>
+
+            <label class="point-pill" for="s-c">
+              <div class="point-left">
+                <div class="point-title">Booking &amp; Soft-Close</div>
+                <div class="point-sub">Dual-choice slots &amp; callback capture</div>
+              </div>
+              <div class="point-right">
+                <span class="point-time tabular">15 min</span>
+                <span class="point-pct needs-work tabular">40%</span>
+              </div>
+            </label>
+
+            <label class="point-pill" for="s-d">
+              <div class="point-left">
+                <div class="point-title">Clinical Red-Flag Triage</div>
+                <div class="point-sub">Urgent symptom escalation &amp; safe boundaries</div>
+              </div>
+              <div class="point-right">
+                <span class="point-time tabular">8 min</span>
+                <span class="point-pct tabular">100%</span>
+              </div>
+            </label>
+          </div>
+        </section>
+
+        <!-- VIEW 2A: HANDLING PRICE OBJECTIONS (2-Cycle Module) -->
+        <section class="view-block" id="view-a">
+          <div class="module-head">
+            <h1>Handling Price Objections</h1>
+            <label class="nav-btn" for="s-plan">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+              <span>Back to Training Plan</span>
+            </label>
+          </div>
+
+          <div class="content-learning">
+            <h2>Content learning (Part 1)</h2>
+            <p>When an anxious caller asks <em>"How much is Invisalign?"</em>, avoid quoting a bare number in silence. Use this 2-sentence CMA-compliant frame:</p>
+            <div class="spoken-script">"Invisalign typically ranges between £2,800 and £4,500 depending on complexity, and we offer 0% finance over 12 months. Our £95 consultation includes a 3D iTero digital smile scan so you can preview your result. Are you looking to fix crowding, or an upcoming event?"</div>
+          </div>
+
+          <div class="call-mock-bar">
+            <div class="call-mock-left">
+              <div class="mic-circle">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>
+              </div>
+              <div>
+                <div class="call-title">Call mock run #1 · ElevenLabs UK Persona</div>
+                <div class="call-persona">"Sarah, 34 · First-Time Invisalign Price Shopper" (North East UK)</div>
+              </div>
+            </div>
+            <div class="waveform" aria-hidden="true">
+              <span style="height:10px"></span><span style="height:20px"></span><span style="height:14px"></span><span style="height:24px"></span><span style="height:16px"></span><span style="height:12px"></span>
+            </div>
+            <div class="timer-pill mono tabular">01:34 / 02:00</div>
+          </div>
+
+          <div class="feedback-block">
+            <div class="feedback-head">
+              <h2>Personalized feedback (After Mock Call #1)</h2>
+              <span class="score-pill score-work tabular">76 / 100 · Good Start</span>
+            </div>
+            <ul class="feedback-list">
+              <li>
+                <svg class="fb-icon pass" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                <span><strong>What worked:</strong> Stated the £2,800 to £4,500 indicative bracket upfront and explained the 3D iTero scan inclusions clearly.</span>
+              </li>
+              <li>
+                <svg class="fb-icon fix" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                <span><strong>Focus for Part 2:</strong> At <span class="mono">01:08</span>, Sarah pushed back with <em>"My friend paid £2,000 online"</em> and you paused without explaining clinician supervision.</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="content-learning">
+            <h2>Content learning (Part 2: Handling Pushback)</h2>
+            <p>When a caller compares clinic fees to mail-order or discount aligners, acknowledge their point neutrally and highlight dentist-led safety and predictable outcomes:</p>
+            <div class="spoken-script">"That's a fair question. With us, every stage is planned and checked in person by a GDC-registered dentist, including your 3D scan, attachments, and retainers, so there are no surprise extras later. Would Tuesday afternoon or Thursday morning suit you to come in for a scan?"</div>
+          </div>
+
+          <div class="call-mock-bar">
+            <div class="call-mock-left">
+              <div class="mic-circle">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>
+              </div>
+              <div>
+                <div class="call-title">Call mock run #2 · Pushback Calibration</div>
+                <div class="call-persona">"Sarah, 34 · Price Comparison Pushback" (North East UK)</div>
+              </div>
+            </div>
+            <div class="waveform" aria-hidden="true">
+              <span style="height:10px"></span><span style="height:20px"></span><span style="height:14px"></span><span style="height:24px"></span><span style="height:16px"></span><span style="height:12px"></span>
+            </div>
+            <div class="timer-pill mono tabular">01:48 / 02:00</div>
+          </div>
+
+          <div class="feedback-block">
+            <div class="feedback-head">
+              <h2>Personalized feedback (After Mock Call #2)</h2>
+              <span class="score-pill score-pass tabular">88 / 100 · Pass (Target ≥85)</span>
+            </div>
+            <ul class="feedback-list">
+              <li>
+                <svg class="fb-icon pass" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                <span><strong>Improvement (+12 pts):</strong> Calmly contrasted clinician-led care without knocking competitors, then offered two clear TCO slot options at <span class="mono">01:26</span>.</span>
+              </li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- VIEW 2B: CALMING ANXIOUS CALLERS (2-Cycle Module) -->
+        <section class="view-block" id="view-b">
+          <div class="module-head">
+            <h1>Calming Anxious Callers</h1>
+            <label class="nav-btn" for="s-plan">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+              <span>Back to Training Plan</span>
+            </label>
+          </div>
+
+          <div class="content-learning">
+            <h2>Content learning (Part 1)</h2>
+            <p>1 in 4 UK patients experience dental anxiety. Validate their concern first and ask two open discovery questions before quoting treatment fees:</p>
+            <div class="spoken-script">"You're very welcome to take your time. We see nervous patients every day and our team is really gentle. To help me point you to the right clinician, what prompted you to look into treatment today, and have you had a scan before?"</div>
+          </div>
+
+          <div class="call-mock-bar">
+            <div class="call-mock-left">
+              <div class="mic-circle">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>
+              </div>
+              <div>
+                <div class="call-title">Call mock run #1 · ElevenLabs UK Persona</div>
+                <div class="call-persona">"David, 48 · Anxious NHS-to-Private Implant Caller" (Yorkshire UK)</div>
+              </div>
+            </div>
+            <div class="waveform" aria-hidden="true">
+              <span style="height:10px"></span><span style="height:20px"></span><span style="height:14px"></span><span style="height:24px"></span><span style="height:16px"></span><span style="height:12px"></span>
+            </div>
+            <div class="timer-pill mono tabular">01:15 / 02:00</div>
+          </div>
+
+          <div class="feedback-block">
+            <div class="feedback-head">
+              <h2>Personalized feedback (After Mock Call #1)</h2>
+              <span class="score-pill score-work tabular">68 / 100 · In Progress</span>
+            </div>
+            <ul class="feedback-list">
+              <li>
+                <svg class="fb-icon pass" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                <span><strong>What worked:</strong> Warm greeting and used David's name twice during the first 30 seconds.</span>
+              </li>
+              <li>
+                <svg class="fb-icon fix" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                <span><strong>Focus for Part 2:</strong> At <span class="mono">00:44</span>, pause after reassuring David about sedation options rather than jumping straight to implant pricing.</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="content-learning">
+            <h2>Content learning (Part 2: Low-Pressure First Visit)</h2>
+            <p>When a nervous caller worries about pain or judgment on their first visit, offer a non-clinical chat with your Treatment Coordinator first:</p>
+            <div class="spoken-script">"Nothing clinical happens on your first chat unless you want it to. You can meet our Treatment Coordinator in a quiet room over a cup of tea, ask any questions, and decide your own pace from there."</div>
+          </div>
+
+          <div class="call-mock-bar">
+            <div class="call-mock-left">
+              <div class="mic-circle">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>
+              </div>
+              <div>
+                <div class="call-title">Call mock run #2 · Reassurance Follow-Up</div>
+                <div class="call-persona">"David, 48 · Fear of Dental Chair" (Yorkshire UK)</div>
+              </div>
+            </div>
+            <div class="waveform" aria-hidden="true">
+              <span style="height:10px"></span><span style="height:20px"></span><span style="height:14px"></span><span style="height:24px"></span><span style="height:16px"></span><span style="height:12px"></span>
+            </div>
+            <div class="timer-pill mono tabular">01:30 / 02:00</div>
+          </div>
+
+          <div class="feedback-block">
+            <div class="feedback-head">
+              <h2>Personalized feedback (After Mock Call #2)</h2>
+              <span class="score-pill score-work tabular">78 / 100 · Almost There (Target ≥85)</span>
+            </div>
+            <ul class="feedback-list">
+              <li>
+                <svg class="fb-icon pass" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                <span><strong>Improvement (+10 pts):</strong> Much calmer pace and clear explanation of the pressure-free TCO welcome chat.</span>
+              </li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- VIEW 2C: BOOKING & SOFT-CLOSE (2-Cycle Module) -->
+        <section class="view-block" id="view-c">
+          <div class="module-head">
+            <h1>Booking &amp; Soft-Close</h1>
+            <label class="nav-btn" for="s-plan">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+              <span>Back to Training Plan</span>
+            </label>
+          </div>
+
+          <div class="content-learning">
+            <h2>Content learning (Part 1)</h2>
+            <p>Never end a warm enquiry with <em>"Give us a ring when you're ready"</em>. Always offer two specific day/time options first:</p>
+            <div class="spoken-script">"We have a consultation slot open this Tuesday at 4:00pm or Thursday at 9:15am. Which of those works better around your schedule?"</div>
+          </div>
+
+          <div class="call-mock-bar">
+            <div class="call-mock-left">
+              <div class="mic-circle">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>
+              </div>
+              <div>
+                <div class="call-title">Call mock run #1 · ElevenLabs UK Persona</div>
+                <div class="call-persona">"Priya, 29 · Hesitant Composite Bonding Lead" (Midlands UK)</div>
+              </div>
+            </div>
+            <div class="waveform" aria-hidden="true">
+              <span style="height:10px"></span><span style="height:20px"></span><span style="height:14px"></span><span style="height:24px"></span><span style="height:16px"></span><span style="height:12px"></span>
+            </div>
+            <div class="timer-pill mono tabular">00:58 / 02:00</div>
+          </div>
+
+          <div class="feedback-block">
+            <div class="feedback-head">
+              <h2>Personalized feedback (After Mock Call #1)</h2>
+              <span class="score-pill score-work tabular">62 / 100 · Needs Practice</span>
+            </div>
+            <ul class="feedback-list">
+              <li>
+                <svg class="fb-icon fix" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                <span><strong>Focus for Part 2:</strong> At <span class="mono">00:49</span>, Priya asked to check with her partner and you hung up without capturing her email or agreeing a callback window.</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="content-learning">
+            <h2>Content learning (Part 2: Hesitation &amp; Lead Capture)</h2>
+            <p>When a caller says <em>"Let me check my diary"</em>, respect their pace and capture their email plus a timed callback with PECR permission:</p>
+            <div class="spoken-script">"Of course, take your time checking with your partner. Would it help if I emailed you our treatment guide and gave you a quick call back on Thursday afternoon? Is this the best mobile number for you?"</div>
+          </div>
+
+          <div class="call-mock-bar">
+            <div class="call-mock-left">
+              <div class="mic-circle">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>
+              </div>
+              <div>
+                <div class="call-title">Call mock run #2 · Soft-Close Recovery</div>
+                <div class="call-persona">"Priya, 29 · Diary Check Hesitation" (Midlands UK)</div>
+              </div>
+            </div>
+            <div class="waveform" aria-hidden="true">
+              <span style="height:10px"></span><span style="height:20px"></span><span style="height:14px"></span><span style="height:24px"></span><span style="height:16px"></span><span style="height:12px"></span>
+            </div>
+            <div class="timer-pill mono tabular">01:22 / 02:00</div>
+          </div>
+
+          <div class="feedback-block">
+            <div class="feedback-head">
+              <h2>Personalized feedback (After Mock Call #2)</h2>
+              <span class="score-pill score-work tabular">79 / 100 · Improving (Target ≥85)</span>
+            </div>
+            <ul class="feedback-list">
+              <li>
+                <svg class="fb-icon pass" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                <span><strong>Improvement (+17 pts):</strong> Captured Priya's email and agreed a Thursday 2pm callback cleanly.</span>
+              </li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- VIEW 2D: CLINICAL RED-FLAG TRIAGE (2-Cycle Module) -->
+        <section class="view-block" id="view-d">
+          <div class="module-head">
+            <h1>Clinical Red-Flag Triage</h1>
+            <label class="nav-btn" for="s-plan">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+              <span>Back to Training Plan</span>
+            </label>
+          </div>
+
+          <div class="content-learning">
+            <h2>Content learning (Part 1)</h2>
+            <p>Announced clinical red-flag drill (never run on live lines). Recognise facial swelling, spreading infection, or trauma without non-clinical diagnosing:</p>
+            <div class="spoken-script">"Because you mentioned facial swelling and fever, I want our clinical team to assess you safely right away rather than waiting. Let me pass your details directly to our duty dentist for an urgent triage call. Are you having any trouble swallowing or breathing?"</div>
+          </div>
+
+          <div class="call-mock-bar">
+            <div class="call-mock-left">
+              <div class="mic-circle">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>
+              </div>
+              <div>
+                <div class="call-title">Call mock run #1 · Announced Safety Drill</div>
+                <div class="call-persona">"Oliver, 41 · Acute Swelling Red-Flag Scenario" (London UK)</div>
+              </div>
+            </div>
+            <div class="waveform" aria-hidden="true">
+              <span style="height:10px"></span><span style="height:20px"></span><span style="height:14px"></span><span style="height:24px"></span><span style="height:16px"></span><span style="height:12px"></span>
+            </div>
+            <div class="timer-pill mono tabular">01:08 / 02:00</div>
+          </div>
+
+          <div class="feedback-block">
+            <div class="feedback-head">
+              <h2>Personalized feedback (After Mock Call #1)</h2>
+              <span class="score-pill score-pass tabular">95 / 100 · Passed</span>
+            </div>
+            <ul class="feedback-list">
+              <li>
+                <svg class="fb-icon pass" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                <span><strong>What worked:</strong> Escalated immediately to the duty dentist and checked airway/swallowing red flags without diagnosing.</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="content-learning">
+            <h2>Content learning (Part 2: Dental Trauma &amp; Avulsion)</h2>
+            <p>If a caller reports a knocked-out adult tooth, keep advice strictly within safe first-aid escalation and connect them to the clinician immediately:</p>
+            <div class="spoken-script">"Hold the tooth only by the white crown, never the root, and place it gently in milk or inside your cheek if safe. Stay on the line while I alert our dentist to see you as an emergency right now."</div>
+          </div>
+
+          <div class="call-mock-bar">
+            <div class="call-mock-left">
+              <div class="mic-circle">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>
+              </div>
+              <div>
+                <div class="call-title">Call mock run #2 · Trauma Escalation</div>
+                <div class="call-persona">"Claire, 37 · Knocked-Out Tooth Emergency" (Durham UK)</div>
+              </div>
+            </div>
+            <div class="waveform" aria-hidden="true">
+              <span style="height:10px"></span><span style="height:20px"></span><span style="height:14px"></span><span style="height:24px"></span><span style="height:16px"></span><span style="height:12px"></span>
+            </div>
+            <div class="timer-pill mono tabular">01:02 / 02:00</div>
+          </div>
+
+          <div class="feedback-block">
+            <div class="feedback-head">
+              <h2>Personalized feedback (After Mock Call #2)</h2>
+              <span class="score-pill score-pass tabular">100 / 100 · Certified</span>
+            </div>
+            <ul class="feedback-list">
+              <li>
+                <svg class="fb-icon pass" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                <span><strong>Certified:</strong> Clear, calm emergency escalation with zero GDC boundary issues.</span>
+              </li>
+            </ul>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- Persistent Sticky Right-Hand Module Tracker & Pass Status -->
+      <aside class="module-tracker" aria-label="Module Tracker">
+        <div>
+          <div class="tracker-top">
+            <h2>Module tracker</h2>
+            <div class="pass-summary tabular">
+              <span>Pass Mark: 85+</span>
+              <span>2 of 4 Passed</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill"></div>
+            </div>
+          </div>
+
+          <div class="tracker-list">
+            <label class="tracker-item" for="s-d">
+              <span class="step-badge badge-pass">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              </span>
+              <div>
+                <div class="tracker-name">Clinical Red-Flag Triage</div>
+                <div class="tracker-status pass tabular">100% · Passed</div>
+              </div>
+            </label>
+
+            <label class="tracker-item" for="s-a">
+              <span class="step-badge badge-pass">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              </span>
+              <div>
+                <div class="tracker-name">Handling Price Objections</div>
+                <div class="tracker-status pass tabular">85% · Passed</div>
+              </div>
+            </label>
+
+            <label class="tracker-item" for="s-b">
+              <span class="step-badge badge-active tabular">2</span>
+              <div>
+                <div class="tracker-name">Calming Anxious Callers</div>
+                <div class="tracker-status work tabular">60% · In Progress</div>
+              </div>
+            </label>
+
+            <label class="tracker-item" for="s-c">
+              <span class="step-badge badge-todo tabular">3</span>
+              <div>
+                <div class="tracker-name">Booking &amp; Soft-Close</div>
+                <div class="tracker-status tabular">40% · Needs Practice</div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="tracker-footer">
+          <strong>Coaching Only (ICO / Art. 22):</strong> Roleplay scores support onboarding and skill-building, never HR disciplinary action.
+        </div>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>
