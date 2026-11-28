@@ -6,9 +6,14 @@
 //  hfp    : AI talks straight to the iPhone hands-free endpoints (no cables)
 //  laptop : normal mic + speakers (browser fallback)
 
-export type Route = "cables" | "hfp" | "laptop";
+export type Route = "speaker" | "cables" | "hfp" | "laptop";
 
 export const ROUTES: Record<Route, { label: string; hint: string; inMatch?: RegExp; outMatch?: RegExp; switchDefaults: boolean }> = {
+  speaker: {
+    label: "Speakerphone next to the laptop (demo)",
+    hint: "Ring the receptionist from your iPhone on speaker, next to the laptop. Alex replies as soon as they've said hello.",
+    switchDefaults: false,
+  },
   cables: {
     label: "My phone line (Phone Link + virtual cables)",
     hint: "Recommended. The receptionist's phone rings from your mobile number.",

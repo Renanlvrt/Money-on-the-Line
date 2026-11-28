@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { ConversationProvider, useConversation } from "@elevenlabs/react";
 import { SCENARIOS, ENVIRONMENTS, PERSONA_SEEDS, DEMO_CALLER, type EnvironmentId, type CallerChoice } from "@/lib/personas";
 import { ROUTES, resolveDevices, setAudioMode, type Route } from "@/lib/client/audio";
+import { waitForGreeting, type GreetingWatch } from "@/lib/client/greeting";
 import { watchForAnswer, phoneLink, phoneLinkResult, type AnswerWatch } from "@/lib/client/answer";
 
 type Line = { role: "agent" | "user"; text: string };
@@ -28,7 +29,7 @@ export default function CallConsoleWrapper() {
 function CallConsole() {
   const router = useRouter();
   const [phone, setPhone] = useState("");
-  const [route, setRoute] = useState<Route>("cables");
+  const [route, setRoute] = useState<Route>("speaker");
   const [caller, setCaller] = useState<CallerChoice>(DEMO_CALLER);
   const [shuffling, setShuffling] = useState(false);
   const [receptionistId, setReceptionistId] = useState("receptionist:sarah");
@@ -39,6 +40,7 @@ function CallConsole() {
   const [transport, setTransport] = useState<"WebSocket" | "">("");
   const [level, setLevel] = useState(0);
   const watchRef = useRef<AnswerWatch | null>(null);
+  const greetRef = useRef<GreetingWatch | null>(null);
   const idRef = useRef<string>("");
   const endedRef = useRef(false);
 
@@ -80,7 +82,8 @@ function CallConsole() {
     endedRef.current = true;
     setPhase("ending");
     watchRef.current?.stop();
-    if (route !== "laptop") await phoneLink("hangup");
+    greetRef.current?.stop();
+    if (route === "cables" || route === "hfp") await phoneLink("hangup");
     if (ROUTES[route].switchDefaults) await setAudioMode("normal").catch((e) => setError((e as Error).message));
     const id = idRef.current;
     if (id) router.push(`/score/${id}?receptionist=${encodeURIComponent(receptionistId)}`);
@@ -93,7 +96,7 @@ function CallConsole() {
     setTransport("");
     endedRef.current = false;
     idRef.current = "";
-    if (route !== "laptop" && !/^\+?\d[\d\s]{7,}$/.test(phone)) return setError("Enter the receptionist's phone number, e.g. +44 7… (receptionist)");
+    if ((route === "cables" || route === "hfp") && !/^\+?\d[\d\s]{7,}$/.test(phone)) return setError("Enter the receptionist's phone number, e.g. +44 7… (receptionist)");
     localStorage.setItem("motl_phone", phone);
     setPhase("starting");
     try {
@@ -110,7 +113,7 @@ function CallConsole() {
       const s = (await res.json()) as SessionInfo & { error?: string };
       if (s.error) throw new Error(s.error);
       setInfo(s);
-      const phoneMode = route !== "laptop";
+      const phoneMode = route === "cables" || route === "hfp";
       const begin = async () => {
         const options = {
           dynamicVariables: s.dynamicVariables,
@@ -130,6 +133,17 @@ function CallConsole() {
           },
         });
       };
+      if (route === "speaker") {
+        // Real call from the founder's iPhone on speaker: wait for the receptionist's hello, then Alex opens.
+        setPhase("ringing");
+        const g = waitForGreeting(setLevel);
+        greetRef.current = g;
+        const r = await g.promise;
+        if (endedRef.current || r === "cancelled") return;
+        if (r === "timeout") throw new Error("Nobody answered within 90 s.");
+        await begin();
+        return;
+      }
       if (!phoneMode) { await begin(); return; }
 
       if (route === "cables") {
@@ -161,6 +175,7 @@ function CallConsole() {
 
   function hangUp() {
     watchRef.current?.stop();
+    greetRef.current?.stop();
     try {
       if (!idRef.current) idRef.current = conversation.getId();
       conversation.endSession();
@@ -261,9 +276,16 @@ function CallConsole() {
         <div className="mt-5 flex-1 space-y-3 overflow-y-auto pr-1">
           {phase === "ringing" && (
             <div className="rounded-2xl border border-line p-4">
-              <p className="text-sm">📞 Calling from your mobile… Phone Link is transferring the audio to the PC, then the AI connects automatically.</p>
+              {route === "speaker" ? (
+                <>
+                  <p className="text-sm">📞 Ring the receptionist from your iPhone and put it on speaker next to the laptop. Alex answers as soon as they&apos;ve said hello.</p>
+                  <button className="btn-money mt-3 w-full" onClick={() => greetRef.current?.skip()}>▶ Start talking now</button>
+                </>
+              ) : (
+                <p className="text-sm">📞 Calling from your mobile… Phone Link is transferring the audio to the PC, then the AI connects automatically.</p>
+              )}
               <div className="mt-3 h-2 rounded-full bg-white/5"><div className="h-2 rounded-full bg-money transition-all" style={{ width: `${Math.round(level * 100)}%` }} /></div>
-              <p className="mt-1 text-[10px] uppercase tracking-wider text-muted">line audio</p>
+              <p className="mt-1 text-[10px] uppercase tracking-wider text-muted">{route === "speaker" ? "laptop mic (listening for hello)" : "line audio"}</p>
             </div>
           )}
           {lines.length === 0 && <p className="text-sm text-muted">The live transcript appears here. In phone mode the caller stays silent until the receptionist answers.</p>}

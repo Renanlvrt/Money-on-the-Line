@@ -58,8 +58,8 @@ export async function POST(req: Request) {
       // In phone mode the receptionist answers first ("Durham Smile Studio, Sarah speaking"),
       // so the caller must not speak until it hears them.
       firstMessage: body.phoneMode ? "" : plan.scenario.firstMessage,
-      // The founder's clone keeps its real (slightly French) accent best on v3; other voices stay on the fast default model.
-      tts: voice?.key.startsWith("clone_founder") ? { modelId: "eleven_v3_conversational", stability: 0.5, similarityBoost: 0.9 } : undefined,
+      // Founder's clone: fast live model held close to the recording (the persona adds a [slight French accent] tag).
+      tts: voice?.key.startsWith("clone_founder") ? { modelId: "eleven_v4_turbo", stability: 0.5, similarityBoost: 0.95 } : undefined,
       scenarios: SCENARIOS.map((s) => s.id),
     });
   } catch (e) {
