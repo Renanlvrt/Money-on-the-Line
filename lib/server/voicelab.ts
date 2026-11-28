@@ -18,13 +18,14 @@ async function writeState(s: State) {
 }
 
 export const PREVIEW_TEXT =
-  "Hi, yes, I was wondering about Invisalign. Could you tell me roughly how much it costs, and whether you offer a payment plan? I'm just ringing a few places to compare.";
+  "Hi, yeah, I'm just calling about Invisalign. How much is it, more or less? And do you do a payment plan, or is it all in one go?";
 
-/** Listening variants: what calls use now vs. held closer to the recorded voice (less drift to a generic accent). */
+/** Listening variants. v3 keeps a clone's own accent best and understands accent tags; v4 turbo is the live-call model. */
 export const VARIANTS = {
-  calls_now: { label: "Like calls now", model: "eleven_v4_turbo", settings: { stability: 0.5, similarity_boost: 0.7 } },
-  closer: { label: "Closer to my voice", model: "eleven_v4_turbo", settings: { stability: 0.6, similarity_boost: 0.95, style: 0 } },
-  closest: { label: "Closest (steadier)", model: "eleven_v4_turbo", settings: { stability: 0.75, similarity_boost: 1, style: 0 } },
+  v3_plain: { label: "v3 (accent-faithful)", model: "eleven_v3", prefix: "", settings: { stability: 0.5, similarity_boost: 0.9 } },
+  v3_french: { label: "v3 + slight French accent", model: "eleven_v3", prefix: "[slight French accent] ", settings: { stability: 0.5, similarity_boost: 0.9 } },
+  turbo_french: { label: "Live model + French tag", model: "eleven_v4_turbo", prefix: "[slight French accent] ", settings: { stability: 0.5, similarity_boost: 0.95, style: 0 } },
+  multi_v2: { label: "Multilingual v2", model: "eleven_multilingual_v2", prefix: "", settings: { stability: 0.55, similarity_boost: 0.95, style: 0 } },
 } as const;
 export type VariantId = keyof typeof VARIANTS;
 
@@ -57,13 +58,13 @@ export async function setDemoVoice(key: string) {
   await writeState(s);
 }
 
-export async function preview(voiceId: string, variant: VariantId = "closer", text = PREVIEW_TEXT) {
-  const v = VARIANTS[variant] ?? VARIANTS.closer;
+export async function preview(voiceId: string, variant: VariantId = "v3_plain", text = PREVIEW_TEXT) {
+  const v = VARIANTS[variant] ?? VARIANTS.v3_plain;
   for (const model of [v.model, "eleven_multilingual_v2"]) {
     const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voiceId}?output_format=mp3_44100_128`, {
       method: "POST",
       headers: { "xi-api-key": elKey(), "Content-Type": "application/json" },
-      body: JSON.stringify({ text, model_id: model, voice_settings: v.settings }),
+      body: JSON.stringify({ text: v.prefix + text, model_id: model, voice_settings: v.settings }),
     });
     if (res.ok) return res;
   }

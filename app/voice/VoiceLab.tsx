@@ -121,8 +121,8 @@ export default function VoiceLab() {
         {clones.map((c) => (
           <div key={c.key} className="flex flex-wrap items-center gap-3 rounded-xl bg-white/5 p-3">
             <span className="w-56 font-mono text-sm">{c.key}{c.isDemo ? " ★ demo" : ""}</span>
-            <div className="grid flex-1 gap-2 sm:grid-cols-3">
-              {[["calls_now", "Like calls now"], ["closer", "Closer to my voice"], ["closest", "Closest (steadier)"]].map(([v, l]) => (
+            <div className="grid flex-1 gap-2 sm:grid-cols-2">
+              {[["v3_plain", "A · v3 (accent-faithful)"], ["v3_french", "B · v3 + slight French accent"], ["turbo_french", "C · live-call model + French tag"], ["multi_v2", "D · Multilingual v2"]].map(([v, l]) => (
                 <div key={v}>
                   <p className="text-[11px] uppercase tracking-wider text-muted">{l}</p>
                   <audio controls preload="none" src={`/api/voicelab?preview=${c.key}&variant=${v}`} className="w-full" />

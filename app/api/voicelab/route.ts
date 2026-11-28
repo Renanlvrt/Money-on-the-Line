@@ -13,7 +13,7 @@ export async function GET(req: Request) {
   if (key) {
     const v = s.voices[key];
     if (!v) return new Response("unknown voice", { status: 404 });
-    const res = await preview(v.voiceId, (new URL(req.url).searchParams.get("variant") ?? "closer") as VariantId);
+    const res = await preview(v.voiceId, (new URL(req.url).searchParams.get("variant") ?? "v3_plain") as VariantId);
     return new Response(res.body, { headers: { "Content-Type": "audio/mpeg" } });
   }
   const demoId = s.voices.clone_founder?.voiceId;
