@@ -1,5 +1,5 @@
-import VoiceLab from "../voice/VoiceLab";
+import Dashboard from "./Dashboard";
 
 export default function DashboardPage() {
-  return <VoiceLab />;
+  return <Dashboard />;
 }

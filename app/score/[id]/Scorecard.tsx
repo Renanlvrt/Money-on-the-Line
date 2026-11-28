@@ -8,6 +8,7 @@ interface Result {
   status: string;
   error?: string;
   notScored?: boolean;
+  summary?: string;
   reason?: string;
   score?: number;
   bySkill?: Record<SkillId, number>;
@@ -21,8 +22,17 @@ const RISK_WEIGHT: Record<string, number> = { low: 0.1, medium: 0.3, high: 0.6 }
 const ENQUIRIES_PER_MONTH = 4; // similar private-treatment enquiries a month (estimate shown on screen)
 const TREATMENT_VALUE = 3500;
 
-export default function Scorecard({ id, receptionist, kind = "mystery" }: { id: string; receptionist: string; kind?: string }) {
+export default function Scorecard({ id, receptionist, kind = "mystery", from }: { id: string; receptionist: string; kind?: string; from?: string }) {
   const [r, setR] = useState<Result | null>(null);
+  const [before, setBefore] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (!from) return;
+    fetch(`/api/conversation/${from}?receptionist=${encodeURIComponent(receptionist)}&kind=mystery`)
+      .then((x) => x.json())
+      .then((j) => typeof j.score === "number" && setBefore(j.score))
+      .catch(() => {});
+  }, [from, receptionist]);
 
   useEffect(() => {
     let stop = false;
@@ -54,6 +64,44 @@ export default function Scorecard({ id, receptionist, kind = "mystery" }: { id: 
         <Link className="btn-money mt-6" href="/">Try again</Link>
       </div>
     );
+
+  if (kind === "drill") {
+    const fd = r.fields ?? {};
+    const after = r.score ?? 0;
+    return (
+      <div className="space-y-6">
+        <div className="grid gap-6 lg:grid-cols-[1fr_1.4fr]">
+          <section className="card text-center">
+            <p className="label">Mock call score</p>
+            {before !== null ? (
+              <div className="flex items-center justify-center gap-4">
+                <span className="text-5xl font-bold tabular-nums text-muted line-through decoration-2">{before}</span>
+                <span className="text-3xl text-muted">→</span>
+                <span className={`text-7xl font-bold tabular-nums ${after >= before ? "text-money" : "text-warn"}`}>{after}</span>
+              </div>
+            ) : (
+              <p className="text-7xl font-bold tabular-nums text-money">{after}</p>
+            )}
+            <p className="mt-2 text-muted">{before !== null ? (after > before ? `+${after - before} points after one practice` : "Keep practising") : "/ 100"}</p>
+          </section>
+          <section className="card space-y-3">
+            <p className="label">Coach feedback</p>
+            <p className="text-lg">{String(fd.drill_feedback ?? r.summary ?? "")}</p>
+            {Boolean(fd.still_struggling_with) && (
+              <>
+                <p className="label pt-2">Still to work on</p>
+                <p className="text-muted">{String(fd.still_struggling_with)}</p>
+              </>
+            )}
+            <div className="flex flex-wrap gap-3 pt-3">
+              {from && <Link className="btn-money" href={`/drill/${from}?receptionist=${encodeURIComponent(receptionist)}`}>Practise again</Link>}
+              <Link className="btn-ghost" href="/dashboard">Skill map</Link>
+            </div>
+          </section>
+        </div>
+      </div>
+    );
+  }
 
   const f = r.fields ?? {};
   const score = r.score ?? 0;
